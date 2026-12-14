@@ -100,7 +100,7 @@ type AlumniLeadType = 'hire' | 'partnership';
                 [animateDelay]="$index * 70"
                 class="card-base bg-bg-white p-6 md:p-8 rounded-card border border-border-base hover:shadow-2xl transition-all duration-500 group relative overflow-hidden"
               >
-                <div class="absolute inset-0 bg-gradient-to-r from-accent-school/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+                <div class="absolute inset-0 bg-accent-school/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
                 <div class="relative z-10 flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
                   <div class="max-w-3xl">
                     <div class="flex flex-wrap items-center gap-3 mb-4">

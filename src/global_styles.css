@@ -220,10 +220,7 @@
     overflow: hidden;
     padding-block: 104px;
     color: var(--ink-secondary);
-    background:
-      radial-gradient(56rem 28rem at 88% -10%, rgba(22, 198, 90, 0.18), transparent 62%),
-      radial-gradient(40rem 22rem at -5% 110%, rgba(245, 158, 11, 0.08), transparent 60%),
-      #0a0a0a;
+    background: #0a0a0a;
   }
 
   .band-dark .card-base:hover {
@@ -347,12 +344,12 @@
 
   .btn-premium {
     color: var(--ink-inverse);
-    background: linear-gradient(135deg, var(--rose-500) 0%, var(--rose-600) 100%);
+    background: var(--rose-500);
     box-shadow: 0 1px 4px rgba(244, 63, 94, 0.28);
   }
 
   .btn-premium:hover {
-    background: linear-gradient(135deg, var(--rose-400) 0%, var(--rose-500) 100%);
+    background: var(--rose-600);
     box-shadow: 0 8px 30px rgba(244, 63, 94, 0.34);
     transform: translateY(-1px);
   }
@@ -496,11 +493,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: radial-gradient(
-      600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-      rgba(255, 255, 255, 0.08) 0%,
-      transparent 50%
-    );
+    background: transparent;
     opacity: 0;
     transition: opacity 300ms var(--ease-drift);
     pointer-events: none;
@@ -710,7 +703,7 @@
 
   .badge-plan.premium {
     color: var(--ink-inverse);
-    background: linear-gradient(135deg, var(--rose-500), var(--rose-600));
+    background: var(--rose-500);
   }
 
   .navbar {
@@ -979,9 +972,7 @@
 
 .dark .band-dark {
   border-block: 1px solid rgba(255, 255, 255, 0.08);
-  background:
-    radial-gradient(56rem 28rem at 88% -10%, rgba(22, 198, 90, 0.16), transparent 62%),
-    #111412;
+  background: #111412;
 }
 
 @media (max-width: 768px) {

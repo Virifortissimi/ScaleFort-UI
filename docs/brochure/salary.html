@@ -28,7 +28,6 @@
 
   /* Cover */
   .cover { background: var(--ink); color: #fff; padding: 18mm; }
-  .cover .glow { position: absolute; width: 180mm; height: 180mm; right: -60mm; top: -55mm; border-radius: 50%; background: radial-gradient(circle, rgba(22,198,90,0.3), rgba(22,198,90,0) 65%); }
   .cover > * { position: relative; }
   .cover .logo { height: 15mm; align-self: flex-start; }
   .cover .tag { margin-top: 26mm; font-family: 'Geist Mono', monospace; font-size: 8.5pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--green); }
@@ -37,7 +36,7 @@
   .cover .sub { margin-top: 8mm; font-size: 13pt; color: rgba(255,255,255,0.72); max-width: 140mm; }
   /* decorative salary bars on the cover */
   .cover .bars { margin-top: 12mm; display: grid; gap: 2.6mm; }
-  .cover .bars div { height: 3.2mm; border-radius: 2mm; background: linear-gradient(90deg, rgba(22,198,90,0.15), rgba(22,198,90,0.9)); }
+  .cover .bars div { height: 3.2mm; border-radius: 2mm; background: #16C65A; }
   .cover .stats { margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(255,255,255,0.16); }
   .cover .stats div { padding: 6mm 4mm 0 0; }
   .cover .stats b { display: block; font-family: var(--display); font-size: 25pt; font-weight: 800; color: #fff; letter-spacing: -0.04em; line-height: 1; }
@@ -105,7 +104,6 @@
 
   /* Back */
   .back { background: var(--ink); color: rgba(255,255,255,0.72); }
-  .back .glow { position: absolute; width: 190mm; height: 190mm; left: -70mm; bottom: -80mm; border-radius: 50%; background: radial-gradient(circle, rgba(22,198,90,0.26), rgba(22,198,90,0) 65%); }
   .back > * { position: relative; }
   .back .eyebrow { color: var(--green); }
   .back h2 { color: #fff; font-size: 44pt; letter-spacing: -0.04em; line-height: 0.98; margin-top: 24mm; }
@@ -131,13 +129,12 @@
 
 <!-- 1. COVER -->
 <section class="page cover">
-  <div class="glow"></div>
   <img class="logo" src="logo-dark.png" alt="Scalefort" />
   <p class="tag">Free resource · Lagos & Abuja benchmark</p>
   <h1>Nigeria Tech<br />Salary Guide<br /><em>2026</em></h1>
   <p class="sub">Monthly salary ranges for seven in-demand tech roles, from entry level to senior, for students, professionals and career switchers in Nigeria.</p>
   <div class="bars" aria-hidden="true">
-    <div style="width:38%"></div><div style="width:62%"></div><div style="width:84%"></div>
+    <div style="width:38%;background:#52D385"></div><div style="width:62%;background:#169E48"></div><div style="width:84%;background:#16C65A"></div>
   </div>
   <div class="stats">
     <div><b>₦1.4M</b><span>Top of the senior range (.NET and Cloud)</span></div>
@@ -237,7 +234,6 @@
 
 <!-- 6. BACK -->
 <section class="page back">
-  <div class="glow"></div>
   <p class="eyebrow">Your next move</p>
   <h2 style="margin-top:6mm">Ready to earn at the<br /><em>top of these ranges?</em></h2>
   <p class="lead">The Scalefort Tech School takes you from beginner to job-ready in 12 weeks, with live classes, a real-world internship and recruitment support.</p>

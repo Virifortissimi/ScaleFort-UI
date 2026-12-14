@@ -41,7 +41,7 @@ import { JobMarketData, hasJobMarketData } from '../data/job-market.data';
                       </div>
                       <div class="mt-2 h-2.5 rounded-full bg-surface-subtle relative" aria-hidden="true">
                         <span
-                          class="absolute inset-y-0 rounded-full bg-gradient-to-r from-green-500 to-green-300"
+                          class="absolute inset-y-0 rounded-full bg-green-500"
                           [style.left.%]="(role.salaryRangeNgn[0] / maxSalary()) * 100"
                           [style.width.%]="((role.salaryRangeNgn[1] - role.salaryRangeNgn[0]) / maxSalary()) * 100"
                         ></span>

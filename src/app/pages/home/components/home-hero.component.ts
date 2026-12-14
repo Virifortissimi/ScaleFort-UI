@@ -106,6 +106,7 @@ import { SITE_STATS } from '../../../shared/data/site-stats.data';
       border-radius: 50%;
       filter: blur(120px);
       opacity: 0.5;
+      display: none; /* flat design: no glow blobs */
     }
 
     .ambient-blob--top {
@@ -258,7 +259,7 @@ import { SITE_STATS } from '../../../shared/data/site-stats.data';
     .shape-green {
       width: clamp(20rem, 32vw, 26rem);
       height: clamp(20rem, 32vw, 26rem);
-      background: linear-gradient(135deg, var(--green-500) 0%, var(--green-600) 100%);
+      background: var(--green-500);
       border-radius: 5rem;
       transform: rotate(-12deg);
       left: 2%;
@@ -271,7 +272,7 @@ import { SITE_STATS } from '../../../shared/data/site-stats.data';
     .shape-dark {
       width: clamp(24rem, 38vw, 31rem);
       height: clamp(24rem, 38vw, 31rem);
-      background: linear-gradient(135deg, #0a0a0a 0%, #1e1e1e 100%);
+      background: #0a0a0a;
       border-radius: 6rem;
       transform: rotate(15deg);
       right: -10%;
@@ -284,7 +285,7 @@ import { SITE_STATS } from '../../../shared/data/site-stats.data';
     .shape-amber {
       width: clamp(12rem, 20vw, 17rem);
       height: clamp(12rem, 20vw, 17rem);
-      background: linear-gradient(135deg, var(--amber-400) 0%, var(--amber-600) 100%);
+      background: var(--amber-400);
       border-radius: 3.5rem;
       transform: rotate(-38deg);
       left: 20%;
@@ -300,7 +301,7 @@ import { SITE_STATS } from '../../../shared/data/site-stats.data';
       right: -25%;
       width: clamp(28rem, 42vw, 35rem);
       height: clamp(14rem, 24vw, 18rem);
-      background: linear-gradient(180deg, #161616 0%, #0a0a0a 100%);
+      background: #161616;
       border-radius: 50% 50% 0 0 / 80% 80% 0 0;
       transform: rotate(-4deg);
       z-index: 3;

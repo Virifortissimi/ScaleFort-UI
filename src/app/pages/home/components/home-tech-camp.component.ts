@@ -16,7 +16,7 @@ import { CAMP_START_ISO, CAMP_START_LABEL, isCampRegistrationOpen } from '../../
       <div class="container-base">
         <article
           appAnimateOnScroll
-          class="tech-camp-card grid grid-cols-1 lg:grid-cols-[1fr_0.7fr] gap-8 items-center rounded-[28px] border border-green-100 bg-[linear-gradient(135deg,rgba(239,253,245,0.96),rgba(255,255,255,0.98))] p-5 sm:p-7 lg:p-9 shadow-[0_24px_70px_rgba(10,42,23,0.08)]"
+          class="tech-camp-card grid grid-cols-1 lg:grid-cols-[1fr_0.7fr] gap-8 items-center rounded-[28px] border border-green-100 bg-green-50 p-5 sm:p-7 lg:p-9 shadow-[0_24px_70px_rgba(10,42,23,0.08)]"
         >
           <div>
             <p class="overline mb-3">Maiden Edition Starts {{ startLabel }}</p>
@@ -68,9 +68,7 @@ import { CAMP_START_ISO, CAMP_START_LABEL, isCampRegistrationOpen } from '../../
   styles: [`
     :host-context(.dark) .tech-camp-card {
       border-color: rgba(94, 228, 154, 0.22);
-      background:
-        radial-gradient(circle at 16% 0%, rgba(22, 198, 90, 0.18), transparent 34%),
-        linear-gradient(135deg, rgba(12, 24, 18, 0.98), rgba(18, 22, 33, 0.98));
+      background: rgba(12, 24, 18, 0.98);
       box-shadow: 0 26px 80px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
 

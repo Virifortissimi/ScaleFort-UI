@@ -65,7 +65,6 @@ import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scr
                     decoding="async"
                   />
                 </picture>
-                <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
               </div>
               <div>
                 <p class="overline text-accent-school mb-4">Featured Playbook</p>

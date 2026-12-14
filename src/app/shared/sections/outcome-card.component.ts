@@ -59,7 +59,7 @@ import { AlumniProfile } from '../models/alumni.model';
       width: 3rem;
       height: 3rem;
       border-radius: 999px;
-      background: linear-gradient(135deg, var(--green-500), var(--green-700));
+      background: var(--green-500);
       color: #fff;
       font-weight: 700;
     }

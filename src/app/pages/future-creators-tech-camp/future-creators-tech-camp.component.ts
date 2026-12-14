@@ -324,7 +324,7 @@ interface CampDetail {
       min-height: 90svh;
       padding-block-start: 140px;
       padding-block-end: 80px;
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      background: #ffffff;
       position: relative;
     }
 
@@ -341,6 +341,7 @@ interface CampDetail {
       border-radius: 50%;
       filter: blur(130px);
       opacity: 0.5;
+      display: none; /* flat design: no glow blobs */
     }
 
     .blob-green {
@@ -410,7 +411,7 @@ interface CampDetail {
 
     .camp-title .accent-title {
       color: var(--green-600);
-      background: linear-gradient(135deg, var(--green-600) 0%, var(--green-500) 100%);
+      background: var(--green-600);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       display: block;
@@ -440,7 +441,7 @@ interface CampDetail {
 
     .btn-primary-camp {
       color: #ffffff;
-      background: linear-gradient(90deg, var(--green-600) 0%, var(--green-500) 100%);
+      background: var(--green-600);
       box-shadow: 0 10px 25px rgba(22, 198, 90, 0.25);
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
@@ -448,7 +449,7 @@ interface CampDetail {
     .btn-primary-camp:hover {
       transform: translateY(-2px);
       box-shadow: 0 14px 30px rgba(22, 198, 90, 0.35);
-      background: linear-gradient(90deg, var(--green-500) 0%, var(--green-400) 100%);
+      background: var(--green-500);
     }
 
     .btn-primary-camp:active {
@@ -522,7 +523,7 @@ interface CampDetail {
       position: absolute;
       inset: 0;
       z-index: 1;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 50%);
+      background: transparent;
       pointer-events: none;
     }
 
@@ -574,7 +575,7 @@ interface CampDetail {
 
     /* Themes Section */
     .section-themes {
-      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      background: #f8fafc;
     }
 
     .section-themes-title {
@@ -686,7 +687,7 @@ interface CampDetail {
 
     .registration-ticket {
       padding: 2.2rem;
-      background: linear-gradient(135deg, rgba(239, 253, 245, 0.9) 0%, rgba(255, 255, 255, 0.95) 100%);
+      background: rgba(239, 253, 245, 0.9);
       border: 1px solid rgba(22, 198, 90, 0.16);
       box-shadow: 0 25px 65px rgba(22, 198, 90, 0.05);
     }
@@ -884,7 +885,7 @@ interface CampDetail {
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: #ffffff;
-      background: linear-gradient(90deg, var(--green-600) 0%, var(--green-500) 100%);
+      background: var(--green-600);
       box-shadow: 0 10px 25px rgba(22, 198, 90, 0.25);
       border: 1px solid rgba(255, 255, 255, 0.1);
       cursor: pointer;
@@ -894,7 +895,7 @@ interface CampDetail {
     .btn-submit-camp:hover:not(:disabled) {
       transform: translateY(-2px);
       box-shadow: 0 14px 30px rgba(22, 198, 90, 0.35);
-      background: linear-gradient(90deg, var(--green-500) 0%, var(--green-400) 100%);
+      background: var(--green-500);
     }
 
     .btn-submit-camp:disabled {
@@ -985,7 +986,7 @@ interface CampDetail {
 
     /* Dark Mode Styling Integration */
     :host-context(.dark) .camp-hero {
-      background: linear-gradient(180deg, #09090b 0%, #121214 100%);
+      background: #09090b;
     }
 
     :host-context(.dark) .camp-hero-glow {
@@ -1016,7 +1017,7 @@ interface CampDetail {
     }
 
     :host-context(.dark) .camp-title .accent-title {
-      background: linear-gradient(135deg, #7df3b2 0%, #5ee49a 100%);
+      background: #7df3b2;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -1059,7 +1060,7 @@ interface CampDetail {
     }
 
     :host-context(.dark) .section-themes {
-      background: linear-gradient(180deg, #121214 0%, #09090b 100%);
+      background: #121214;
     }
 
     :host-context(.dark) .section-themes-title {
@@ -1096,7 +1097,7 @@ interface CampDetail {
     }
 
     :host-context(.dark) .registration-ticket {
-      background: linear-gradient(135deg, rgba(22, 198, 90, 0.06) 0%, rgba(22, 22, 26, 0.95) 100%);
+      background: rgba(22, 198, 90, 0.06);
       border-color: rgba(22, 198, 90, 0.25);
     }
 

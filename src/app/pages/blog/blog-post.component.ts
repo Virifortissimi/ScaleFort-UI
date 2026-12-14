@@ -54,8 +54,7 @@ import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scr
                 class="absolute inset-0 w-full h-full object-cover"
                 decoding="async"
               />
-            </picture>
-            <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+            </picture>
           </div>
 
           <div class="prose-refined max-w-none text-text-body mb-16" [innerHTML]="post.content"></div>

@@ -31,9 +31,6 @@
 
   /* Cover */
   .cover { background: var(--ink); color: #fff; padding: 18mm; }
-  .cover .glow { position: absolute; width: 180mm; height: 180mm; right: -60mm; top: -55mm; border-radius: 50%; background: radial-gradient(circle, rgba(244,63,94,0.32), rgba(244,63,94,0) 65%); }
-  .cover .grid-bg { position: absolute; inset: 0; opacity: 0.08; background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px); background-size: 12mm 12mm;
-    -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 60%); mask-image: linear-gradient(180deg, #000 0%, transparent 60%); }
   .cover > * { position: relative; }
   .cover .logo { height: 15mm; align-self: flex-start; }
   .cover .tag { margin-top: 30mm; font-family: 'Geist Mono', monospace; font-size: 8.5pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--rose); }
@@ -89,7 +86,6 @@
 
   /* Back */
   .back { background: var(--ink); color: rgba(255,255,255,0.72); }
-  .back .glow { position: absolute; width: 190mm; height: 190mm; left: -70mm; bottom: -80mm; border-radius: 50%; background: radial-gradient(circle, rgba(244,63,94,0.26), rgba(244,63,94,0) 65%); }
   .back > * { position: relative; }
   .back .eyebrow { color: var(--rose); }
   .back h2 { color: #fff; font-size: 46pt; letter-spacing: -0.04em; line-height: 0.98; margin-top: 30mm; }
@@ -111,8 +107,6 @@
 
 <!-- 1. COVER -->
 <section class="page cover">
-  <div class="grid-bg"></div>
-  <div class="glow"></div>
   <img class="logo" src="logo-dark.png" alt="Scalefort" />
   <p class="tag">Corporate Training · Custom programmes</p>
   <h1>Future-proof<br />your <em>workforce.</em></h1>
@@ -232,7 +226,6 @@
 
 <!-- 5. BACK -->
 <section class="page back">
-  <div class="glow"></div>
   <p class="eyebrow">Book a consultation</p>
   <h2 style="margin-top:6mm">Ready to upskill<br />your <em>team?</em></h2>
   <p class="lead">Book a free 30-minute consultation with our training team. We'll learn about your goals, then propose a programme built specifically for you.</p>

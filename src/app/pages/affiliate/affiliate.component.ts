@@ -600,17 +600,11 @@ import { ToastService } from '../../core/services/toast.service';
   `,
   styles: [`
     .affiliate-dashboard-shell {
-      background:
-        radial-gradient(circle at top left, rgba(34, 197, 94, 0.08), transparent 26%),
-        radial-gradient(circle at top right, rgba(251, 191, 36, 0.1), transparent 22%),
-        linear-gradient(180deg, rgba(248, 250, 252, 1) 0%, rgba(255, 255, 255, 1) 45%, rgba(244, 247, 245, 1) 100%);
+      background: #f8fafc;
     }
 
     :host-context(.dark) .affiliate-dashboard-shell {
-      background:
-        radial-gradient(circle at top left, rgba(34, 197, 94, 0.14), transparent 26%),
-        radial-gradient(circle at top right, rgba(251, 191, 36, 0.08), transparent 22%),
-        linear-gradient(180deg, rgba(12, 16, 14, 1) 0%, rgba(15, 20, 18, 1) 48%, rgba(10, 13, 12, 1) 100%);
+      background: #0c100e;
     }
 
     .dashboard-hero {
@@ -696,7 +690,7 @@ import { ToastService } from '../../core/services/toast.service';
     .dashboard-hero__link-card {
       padding: 1.35rem;
       border-radius: 24px;
-      background: linear-gradient(160deg, rgba(15, 23, 42, 0.98), rgba(21, 128, 61, 0.88));
+      background: rgba(15, 23, 42, 0.98);
       color: white;
     }
 
@@ -741,11 +735,11 @@ import { ToastService } from '../../core/services/toast.service';
     }
 
     .dashboard-stat-card--earnings {
-      background: linear-gradient(160deg, rgba(34, 197, 94, 0.12), rgba(255, 255, 255, 0.96));
+      background: rgba(34, 197, 94, 0.12);
     }
 
     :host-context(.dark) .dashboard-stat-card--earnings {
-      background: linear-gradient(160deg, rgba(34, 197, 94, 0.16), rgba(255, 255, 255, 0.04));
+      background: rgba(34, 197, 94, 0.16);
     }
 
     .dashboard-stat-card__label,
@@ -777,11 +771,11 @@ import { ToastService } from '../../core/services/toast.service';
     }
 
     .dashboard-card--feature {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(245, 250, 247, 0.94));
+      background: rgba(255, 255, 255, 0.94);
     }
 
     .dashboard-card--payout {
-      background: linear-gradient(180deg, rgba(240, 253, 244, 0.9), rgba(255, 255, 255, 0.95));
+      background: rgba(240, 253, 244, 0.9);
     }
 
     :host-context(.dark) .dashboard-card--feature,
@@ -928,7 +922,7 @@ import { ToastService } from '../../core/services/toast.service';
 
     .dashboard-settings-tab--active {
       border-color: rgba(34, 197, 94, 0.3);
-      background: linear-gradient(180deg, rgba(240, 253, 244, 0.98), rgba(255, 255, 255, 0.96));
+      background: rgba(240, 253, 244, 0.98);
       box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.08);
     }
 

@@ -11,8 +11,6 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
     <section class="section-hero bg-bg-white relative overflow-hidden">
       <!-- Decorative Background Elements -->
-      <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-amber-500/5 blur-[120px] rounded-full -mr-48 -mt-48"></div>
-      <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-green-500/5 blur-[100px] rounded-full -ml-32 -mb-32"></div>
 
       <div class="container-base max-w-5xl">
         <header class="text-center mb-16" appAnimateOnScroll animateVariant="blur-up">
@@ -83,7 +81,7 @@ import { AuthService } from '../../core/services/auth.service';
           <div
             appAnimateOnScroll
             animateVariant="blur-up"
-            class="card-base mt-12 bg-gradient-to-br from-amber-50 to-bg-white border-amber-100 text-center py-12"
+            class="card-base mt-12 bg-amber-50 border-amber-100 text-center py-12"
           >
             <h2 class="type-h2 text-text-primary mb-3">
               {{ isAuthenticated() ? 'Review Your Stats' : 'Ready to Start Referring?' }}

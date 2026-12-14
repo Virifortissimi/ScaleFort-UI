@@ -146,8 +146,6 @@ const DEFAULT_TRACK: TrackData = {
   template: `
     <!-- ═══════════ HERO (compact) ═══════════ -->
     <section class="pt-16 pb-8 bg-bg-white relative overflow-hidden">
-      <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-green-500/5 blur-[120px] rounded-full -mr-40 -mt-40"></div>
-      <div class="absolute bottom-0 left-0 w-[300px] h-[300px] bg-violet-500/5 blur-[100px] rounded-full -ml-24 -mb-24"></div>
 
       <div class="container-base max-w-5xl">
         <header class="text-center" appAnimateOnScroll animateVariant="blur-up">
@@ -264,7 +262,7 @@ const DEFAULT_TRACK: TrackData = {
 
             <!-- Right: Form -->
             <div class="lg:col-span-3" appAnimateOnScroll animateVariant="right" [animateDelay]="200">
-              <div class="card-base border-green-100 bg-gradient-to-br from-green-50/30 to-bg-white">
+              <div class="card-base border-green-100 bg-green-50/40">
                 <div class="flex items-center gap-3 mb-5">
                   <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center text-lg">
                     {{ trackData().icon }}
@@ -377,7 +375,7 @@ const DEFAULT_TRACK: TrackData = {
         <div
           appAnimateOnScroll
           animateVariant="blur-up"
-          class="card-base bg-gradient-to-br from-green-50 to-bg-white border-green-100 text-center py-10"
+          class="card-base bg-green-50 border-green-100 text-center py-10"
         >
           <h2 class="type-h3 text-text-primary mb-2">Ready to Start Learning?</h2>
           <p class="text-sm text-text-muted mb-6 max-w-md mx-auto">

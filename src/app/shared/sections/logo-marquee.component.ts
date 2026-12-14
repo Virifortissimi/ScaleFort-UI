@@ -44,7 +44,7 @@ import { CompanyLogo } from '../interfaces/company-logo.interface';
 
     .marquee {
       overflow: hidden;
-      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      mask-image: none;
     }
 
     .marquee__track {

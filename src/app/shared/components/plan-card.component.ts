@@ -67,14 +67,14 @@ export class PlanCardComponent {
 
   get cardClass(): string {
     if (this.plan.badgeType === 'recommended') {
-      return 'card-accent bg-gradient-to-b from-green-50 to-bg-white border-green-200 shadow-[0_24px_60px_rgba(22,198,90,0.12)]';
+      return 'card-accent bg-green-50 border-green-200 shadow-[0_24px_60px_rgba(22,198,90,0.12)]';
     }
 
     if (this.plan.title.toLowerCase().includes('instal')) {
-      return 'card-accent-amber bg-gradient-to-b from-amber-50 to-bg-white border-amber-200 shadow-[0_24px_56px_rgba(245,158,11,0.12)]';
+      return 'card-accent-amber bg-amber-50 border-amber-200 shadow-[0_24px_56px_rgba(245,158,11,0.12)]';
     }
 
-    return 'bg-gradient-to-b from-bg-white to-bg-subtle border-border-base shadow-[0_20px_48px_rgba(10,10,10,0.06)]';
+    return 'bg-bg-white border-border-base shadow-[0_20px_48px_rgba(10,10,10,0.06)]';
   }
 
   get badgeClass(): string {
