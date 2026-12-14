@@ -26,6 +26,10 @@ export interface TrackModule {
 export interface TechSchoolTrack {
   slug: 'dotnet' | 'frontend' | 'coding-with-ai';
   title: TrackName;
+  /** Position in the line-up, shown as "Track 01". */
+  number: string;
+  /** Solid brand colour used for this track's cards and panels. */
+  tone: 'amber' | 'green' | 'rose';
   /** Hero heading on the detail page. */
   headline: string;
   body: string;
@@ -54,6 +58,8 @@ export const TECH_SCHOOL_TRACKS: ReadonlyArray<TechSchoolTrack> = [
   {
     slug: 'dotnet',
     title: '.NET Engineering',
+    number: '01',
+    tone: 'amber',
     headline: 'Enterprise backend engineering with .NET',
     body: 'Build robust, scalable APIs and enterprise systems using C#, ASP.NET Core and SQL.',
     overview:
@@ -78,6 +84,8 @@ export const TECH_SCHOOL_TRACKS: ReadonlyArray<TechSchoolTrack> = [
   {
     slug: 'frontend',
     title: 'Frontend Engineering',
+    number: '02',
+    tone: 'green',
     headline: 'Modern frontend engineering',
     body: 'Build fast, interactive websites. Learn HTML, CSS, JavaScript, TypeScript and React.',
     overview:
@@ -102,6 +110,8 @@ export const TECH_SCHOOL_TRACKS: ReadonlyArray<TechSchoolTrack> = [
   {
     slug: 'coding-with-ai',
     title: 'Coding with AI',
+    number: '03',
+    tone: 'rose',
     headline: 'Coding with AI',
     body: 'Design, build, test and ship real software with AI coding assistants and LLM APIs.',
     overview:

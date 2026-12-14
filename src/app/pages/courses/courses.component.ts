@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PlanCardComponent } from '../../shared/components/plan-card.component';
+import { TrackCardComponent } from '../../shared/components/track-card.component';
 import { PlanConfig } from '../../shared/models/plan.model';
 import { SchemaService } from '../../core/services/schema.service';
 import { FaqService } from '../faq/services/faq.service';
@@ -34,6 +35,7 @@ interface RequirementGroup {
   imports: [
     RouterLink,
     PlanCardComponent,
+    TrackCardComponent,
     AccordionComponent,
     AlumniOutcomesComponent,
     CtaBandComponent,
@@ -72,28 +74,11 @@ interface RequirementGroup {
     <!-- Tracks -->
     <section class="section bg-surface-subtle" id="tracks">
       <div class="container-base">
-        <app-section-head eyebrow="Choose your track" title="Three tracks, one standard" lead="Every track includes the internship stage and recruitment support." />
+        <app-section-head eyebrow="Choose your track" title="Three tracks, one standard" lead="Every track runs for 6 months: 3 months of live training, then a 3-month internship, with recruitment support at the end." />
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           @for (track of tracks; track track.slug) {
-            <article class="flex flex-col rounded-[1.25rem] border border-line bg-surface p-5">
-              <img [src]="track.image" [alt]="track.imageAlt" class="w-full h-40 object-cover rounded-xl mb-5" loading="lazy" decoding="async" />
-              <h3 class="type-h3 text-ink m-0">{{ track.title }}</h3>
-              <p class="mt-2 mb-4 text-ink-soft">{{ track.body }}</p>
-              <ul class="m-0 mb-5 p-0 list-none flex flex-wrap gap-2">
-                @for (tag of track.tags; track tag) {
-                  <li class="tag">{{ tag }}</li>
-                }
-              </ul>
-              <dl class="mt-auto grid grid-cols-2 gap-3 border-t border-line pt-4 m-0 text-sm">
-                <div><dt class="text-ink-muted">Duration</dt><dd class="m-0 font-semibold text-ink">{{ duration }}</dd></div>
-                <div><dt class="text-ink-muted">Tuition</dt><dd class="m-0 font-semibold text-ink">{{ price }}</dd></div>
-              </dl>
-              <div class="mt-5 flex items-center gap-4">
-                <a routerLink="/tech-school/apply" [queryParams]="{ track: track.title }" class="btn-primary btn-sm no-underline">Apply now</a>
-                <a [routerLink]="track.detailLink" class="text-sm font-semibold text-ink no-underline hover:underline">Curriculum →</a>
-              </div>
-            </article>
+            <app-track-card [track]="track" />
           }
         </div>
       </div>

@@ -115,4 +115,15 @@ test.describe('Site review regressions', () => {
     expect(enrolment.count).toBe(1);
     expect(initPayment.count).toBe(2);
   });
+
+  test('"Keep reading" opens the next article instead of keeping the old one', async ({ page }) => {
+    await page.goto('/blog/become-software-developer-nigeria-2026');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('How to Become a Software Developer');
+
+    const next = page.locator('.bp-more__card').first();
+    const nextTitle = (await next.locator('h3').textContent())?.trim() ?? '';
+    await next.click();
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(nextTitle);
+  });
 });

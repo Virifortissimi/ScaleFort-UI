@@ -5,7 +5,7 @@ import { ApiService, ContactPayload } from '../../core/services/api.service';
 import { ToastService } from '../../core/services/toast.service';
 import { MagneticDirective } from '../../shared/directives/magnetic.directive';
 import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scroll.directive';
-import { OutcomeCardComponent } from '../../shared/sections';
+import { OutcomeCardComponent, PageHeroComponent, type PageHeroTile } from '../../shared/sections';
 import { internationalPhoneValidator } from '../../shared/validators/phone';
 import { ALUMNI } from '../../shared/data/alumni.data';
 
@@ -15,66 +15,35 @@ type AlumniLeadType = 'hire' | 'partnership';
 @Component({
   selector: 'app-alumni',
   standalone: true,
-  imports: [ReactiveFormsModule, MagneticDirective, AnimateOnScrollDirective, OutcomeCardComponent],
+  imports: [ReactiveFormsModule, MagneticDirective, AnimateOnScrollDirective, OutcomeCardComponent, PageHeroComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <!-- Hero Section -->
-    <section class="section relative z-[1]">
-      <div class="container-base">
-        <div class="max-w-4xl">
-          <p class="overline mb-4">Success Stories</p>
-          <h1 class="type-display text-ink m-0">Real people. Real results.</h1>
-          <p class="type-body-l text-ink-soft max-w-2xl mt-6 mb-10">
-            Celebrating our graduates who have transitioned into high-impact roles at top tech companies and startups across Africa and beyond.
-          </p>
-        </div>
+    <app-page-hero
+      eyebrow="Success stories"
+      title="Real people."
+      accentText="Real results."
+      lead="Our graduates have moved into high-impact roles at banks, fintechs and tech companies across Africa and beyond. Here are some of their stories."
+      [primary]="{ label: 'Start your story', link: '/tech-school/apply' }"
+      [secondary]="{ label: 'Hire our graduates', link: '/alumni', fragment: 'hire' }"
+      [tiles]="heroTiles()"
+    />
 
-        <div class="flex flex-wrap gap-3">
-          <button
-            type="button"
-            appMagnetic
-            (click)="selectTrack('')"
-            [class]="chipClass(selectedTrack() === '')"
-            [attr.aria-pressed]="selectedTrack() === ''"
-          >
-            All Tracks
-          </button>
-          @for (track of tracks; track track) {
-            <button
-              type="button"
-              appMagnetic
-              (click)="selectTrack(track)"
-              [class]="chipClass(selectedTrack() === track)"
-              [attr.aria-pressed]="selectedTrack() === track"
-            >
-              {{ track }}
-            </button>
-          }
-        </div>
-      </div>
-    </section>
-
-    <section class="section bg-surface-subtle relative z-[1]">
+    <section class="section bg-surface-subtle relative z-[1]" id="stories">
       <div class="container-base relative z-10">
-        <div appAnimateOnScroll class="mb-10 flex flex-col gap-5 rounded-card border border-border-base bg-bg-white/80 p-5 shadow-[0_18px_40px_rgba(10,10,10,0.04)] backdrop-blur-sm md:flex-row md:items-center md:justify-between">
+        <div class="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-text-tertiary mb-2">Directory Controls</p>
-            <p class="text-sm text-text-muted">
-              Showing {{ rangeStart() }}-{{ rangeEnd() }} of {{ filteredCount() }} alumni
-            </p>
+            <h2 class="type-h2 text-ink m-0">Graduate stories</h2>
+            <p class="mt-2 mb-4 text-sm text-ink-soft">Showing {{ filteredCount() }} {{ filteredCount() === 1 ? 'graduate' : 'graduates' }}{{ selectedTrack() ? ' from ' + selectedTrack() : '' }}</p>
+            <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by track">
+              <button type="button" (click)="selectTrack('')" [class]="chipClass(selectedTrack() === '')" [attr.aria-pressed]="selectedTrack() === ''">All tracks</button>
+              @for (track of tracks; track track) {
+                <button type="button" (click)="selectTrack(track)" [class]="chipClass(selectedTrack() === track)" [attr.aria-pressed]="selectedTrack() === track">{{ track }}</button>
+              }
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <span class="text-xs font-bold uppercase tracking-[0.16em] text-text-tertiary">View</span>
+          <div class="flex items-center gap-1 self-start rounded-pill border border-line bg-surface p-1 lg:self-auto" role="group" aria-label="View">
             @for (option of viewOptions; track option.value) {
-              <button
-                type="button"
-                appMagnetic
-                (click)="setViewMode(option.value)"
-                [class]="viewToggleClass(viewMode() === option.value)"
-                [attr.aria-pressed]="viewMode() === option.value"
-              >
-                {{ option.label }}
-              </button>
+              <button type="button" (click)="setViewMode(option.value)" [class]="viewToggleClass(viewMode() === option.value)" [attr.aria-pressed]="viewMode() === option.value">{{ option.label }}</button>
             }
           </div>
         </div>
@@ -98,9 +67,8 @@ type AlumniLeadType = 'hire' | 'partnership';
               <article
                 appAnimateOnScroll
                 [animateDelay]="$index * 70"
-                class="card-base bg-bg-white p-6 md:p-8 rounded-card border border-border-base hover:shadow-2xl transition-all duration-500 group relative overflow-hidden"
+                class="bg-surface p-6 md:p-8 rounded-[1.5rem] border border-line transition-colors duration-200 hover:border-line-strong group relative overflow-hidden"
               >
-                <div class="absolute inset-0 bg-accent-school/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
                 <div class="relative z-10 flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
                   <div class="max-w-3xl">
                     <div class="flex flex-wrap items-center gap-3 mb-4">
@@ -131,8 +99,8 @@ type AlumniLeadType = 'hire' | 'partnership';
           </div>
         }
 
-        @if (filteredCount() > 0) {
-          <div appAnimateOnScroll class="mt-12 flex flex-col gap-4 rounded-card border border-border-base bg-bg-white/70 px-5 py-4 shadow-[0_14px_34px_rgba(10,10,10,0.04)] backdrop-blur-sm md:flex-row md:items-center md:justify-between">
+        @if (totalPages() > 1) {
+          <div class="mt-10 flex flex-col gap-4 rounded-[1.25rem] border border-line bg-surface px-5 py-4 md:flex-row md:items-center md:justify-between">
             <p class="text-sm text-text-muted">
               Page {{ currentPage() }} of {{ totalPages() }}
             </p>
@@ -161,7 +129,7 @@ type AlumniLeadType = 'hire' | 'partnership';
     </section>
 
     <!-- Hire CTA -->
-    <section class="band-dark">
+    <section class="band-dark scroll-mt-24" id="hire">
       <div class="container-base">
         <div class="text-center">
           <div class="relative z-10">
@@ -301,6 +269,15 @@ export class AlumniComponent {
   });
 
   readonly alumni: ReadonlyArray<AlumniProfile> = ALUMNI;
+
+  readonly heroTiles = computed<PageHeroTile[]>(() => {
+    const companies = Array.from(new Set(this.alumni.filter((a) => a.approved).map((a) => a.company)));
+    return [
+      { label: 'Graduates now work at', title: companies.slice(0, 6).join(' · '), tone: 'ink', wide: true, fragment: 'stories' },
+      { label: 'Hiring?', title: 'Meet our graduates', tone: 'green', fragment: 'hire' },
+      { label: 'Next cohort', title: 'Starts 6 February 2027', tone: 'amber', link: '/tech-school' },
+    ];
+  });
 
   readonly tracks = Array.from(new Set(this.alumni.filter((item) => item.approved).map((item) => item.track)));
   readonly viewOptions: ReadonlyArray<{ label: string; value: AlumniViewMode }> = [
@@ -442,17 +419,15 @@ export class AlumniComponent {
   }
 
   chipClass(active: boolean): string {
-    const base = 'px-5 py-2.5 rounded-pill text-xs font-bold uppercase tracking-widest transition-all duration-300 border';
+    const base = 'px-4 py-2 rounded-pill text-sm font-semibold transition-colors duration-150 border';
     return active
-      ? `${base} bg-surface-dark text-white border-surface-dark shadow-lg scale-105`
-      : `${base} bg-bg-white text-text-muted border-border-base hover:border-border-strong hover:text-text-primary`;
+      ? `${base} bg-[var(--ink-primary)] text-[var(--surface-base)] border-[var(--ink-primary)]`
+      : `${base} bg-surface text-ink border-line hover:border-line-strong`;
   }
 
   viewToggleClass(active: boolean): string {
-    const base = 'px-4 py-2 rounded-pill text-xs font-bold uppercase tracking-widest transition-all duration-300 border';
-    return active
-      ? `${base} bg-green-500 text-white border-green-500`
-      : `${base} bg-bg-white text-text-muted border-border-base hover:border-border-strong hover:text-text-primary`;
+    const base = 'px-4 py-1.5 rounded-pill text-sm font-semibold transition-colors duration-150';
+    return active ? `${base} bg-surface-subtle text-ink` : `${base} text-ink-soft hover:text-ink`;
   }
 
   pageButtonClass(active: boolean): string {

@@ -10,6 +10,8 @@ export interface PageHeroAction {
   /** File name for `href` downloads. */
   download?: string;
   queryParams?: Record<string, string>;
+  /** In-page anchor, used with `link`. */
+  fragment?: string;
 }
 
 export interface PageHeroTile {
@@ -47,12 +49,12 @@ export interface PageHeroTile {
           <p class="ph__lead">{{ lead() }}</p>
 
           <div class="ph__actions">
-            <a [routerLink]="primary().link" [queryParams]="primary().queryParams" class="btn-primary btn-lg no-underline">{{ primary().label }}</a>
+            <a [routerLink]="primary().link" [queryParams]="primary().queryParams" [fragment]="primary().fragment" class="btn-primary btn-lg no-underline">{{ primary().label }}</a>
             @if (secondary(); as s) {
               @if (s.href) {
                 <a [href]="s.href" [attr.download]="s.download || null" class="btn-secondary btn-lg no-underline">{{ s.label }}</a>
               } @else {
-                <a [routerLink]="s.link" [queryParams]="s.queryParams" class="btn-secondary btn-lg no-underline">{{ s.label }}</a>
+                <a [routerLink]="s.link" [queryParams]="s.queryParams" [fragment]="s.fragment" class="btn-secondary btn-lg no-underline">{{ s.label }}</a>
               }
             }
           </div>
