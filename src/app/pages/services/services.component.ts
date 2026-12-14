@@ -7,8 +7,8 @@ import {
   LogoMarqueeComponent,
   SectionHeadComponent,
   StatBandComponent,
-  TabComponent,
-  TabsComponent,
+  PageHeroComponent,
+  type PageHeroTile,
   TimelineComponent,
 } from '../../shared/sections';
 import { IT_SERVICES_STATS } from '../../shared/data/site-stats.data';
@@ -38,50 +38,42 @@ interface ServiceGroup {
     LogoMarqueeComponent,
     SectionHeadComponent,
     StatBandComponent,
-    TabComponent,
-    TabsComponent,
+    PageHeroComponent,
     TimelineComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="section">
-      <div class="container-base grid grid-cols-1 gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-        <div>
-          <p class="overline overline-amber mb-4">Scalefort IT Services</p>
-          <h1 class="type-display text-ink m-0">Full-cycle IT solutions for modern businesses</h1>
-          <p class="type-body-l text-ink-soft mt-6 mb-8 max-w-2xl">
-            From concept to deployment, we deliver digital solutions that drive growth, innovation, and transformation for businesses of all sizes.
-          </p>
-          <div class="flex flex-col sm:flex-row gap-3">
-            <a routerLink="/it-services/quote" class="btn-primary btn-lg no-underline">Start your project</a>
-            <a routerLink="/it-services/portfolio" class="btn-secondary btn-lg no-underline">See our work</a>
-          </div>
-          <ul class="mt-8 m-0 p-0 list-none flex flex-wrap gap-2" aria-label="How we work">
-            @for (chip of trustChips; track chip) {
-              <li class="tag">{{ chip }}</li>
-            }
-          </ul>
-        </div>
-        <div class="overflow-hidden rounded-[2rem] border border-line bg-surface-raised p-3">
-          <img [src]="heroImage" alt="IT services planning board showing delivery, cloud, and product systems" class="w-full rounded-[1.4rem] object-cover" loading="eager" decoding="async" />
-        </div>
-      </div>
-    </section>
+    <app-page-hero
+      eyebrow="Scalefort IT Services"
+      title="Full-cycle IT solutions"
+      accentText="for modern businesses."
+      accent="amber"
+      lead="From concept to deployment, we design, build and run the web, mobile and cloud products that help your business grow."
+      [primary]="{ label: 'Start your project', link: '/it-services/quote' }"
+      [secondary]="{ label: 'See our work', link: '/it-services/portfolio' }"
+      [facts]="trustChips"
+      [tiles]="heroTiles"
+    />
 
     <app-logo-marquee [logos]="logos" label="Part of the Scalefort ecosystem" />
     <app-stat-band [stats]="stats" eyebrow="Delivery confidence" title="Measured impact from architecture to launch" />
 
     <section class="section">
       <div class="container-base">
-        <app-section-head eyebrow="What we build" title="Services across the product lifecycle" />
-        <app-tabs label="Service categories">
-          @for (group of serviceGroups; track group.label) {
-            <app-tab [label]="group.label">
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <span id="services" class="block relative -top-24" aria-hidden="true"></span>
+        <app-section-head eyebrow="What we build" title="Services across the product lifecycle" lead="One team from first workshop to long-term support, so nothing gets lost between handovers." />
+        <div class="grid gap-10">
+          @for (group of serviceGroups; track group.label; let gi = $index) {
+            <div class="grid grid-cols-1 lg:grid-cols-[14rem_1fr] gap-6">
+              <div class="lg:pt-2">
+                <p class="m-0 text-sm font-bold text-ink-muted">0{{ gi + 1 }}</p>
+                <h3 class="type-h3 text-ink mt-1 mb-2">{{ group.label }}</h3>
+                <p class="m-0 text-sm text-ink-soft">{{ groupBlurbs[group.label] }}</p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 @for (item of group.services; track item.title) {
-                  <article class="flex flex-col rounded-[1.25rem] border border-line bg-surface-raised p-5">
-                    <img [src]="item.image" [alt]="item.imageAlt" class="w-full h-40 object-cover rounded-xl mb-5" loading="lazy" decoding="async" />
-                    <h3 class="type-h3 text-ink m-0">{{ item.title }}</h3>
+                  <article class="flex flex-col rounded-[1.25rem] border border-line bg-surface p-5">
+                    <h4 class="text-lg font-bold text-ink m-0">{{ item.title }}</h4>
                     <p class="mt-2 mb-5 text-ink-soft">{{ item.body }}</p>
                     <ul class="mt-auto m-0 p-0 list-none flex flex-wrap gap-2">
                       @for (tag of item.tags; track tag) {
@@ -91,9 +83,9 @@ interface ServiceGroup {
                   </article>
                 }
               </div>
-            </app-tab>
+            </div>
           }
-        </app-tabs>
+        </div>
       </div>
     </section>
 
@@ -139,7 +131,18 @@ interface ServiceGroup {
 })
 export class ServicesComponent implements OnInit {
   private readonly schema = inject(SchemaService);
-  readonly heroImage = 'assets/images/services/hero-it-systems-board.svg';
+  readonly heroTiles: ReadonlyArray<PageHeroTile> = [
+    { label: 'Track record', title: '50+ projects delivered', body: 'Fintech, retail and enterprise platforms across Africa.', tone: 'ink', wide: true, link: '/it-services/portfolio' },
+    { label: 'Build', title: 'Web, e-commerce and UI/UX', tone: 'amber', fragment: 'services' },
+    { label: 'Integrate & scale', title: 'Cloud, DevOps and APIs', tone: 'green', fragment: 'services' },
+    { label: 'Run & support', title: 'Maintenance, monitoring and support after launch', tone: 'light', wide: true, fragment: 'services' },
+  ];
+
+  readonly groupBlurbs: Record<string, string> = {
+    Build: 'Design and engineer the product your customers use.',
+    'Integrate & scale': 'Connect your systems and make them ready for growth.',
+    'Run & support': 'Keep everything healthy, secure and improving after launch.',
+  };
 
   readonly logos = companyLogos;
   readonly stats = IT_SERVICES_STATS;

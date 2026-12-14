@@ -41,7 +41,13 @@ export interface TechSchoolTrack {
   prerequisites: readonly string[];
 }
 
-export const TECH_SCHOOL_DURATION = '12 weeks';
+/** Programme length: 3 months of training followed by a 3-month internship. */
+export const TECH_SCHOOL_DURATION = '6 months';
+export const TECH_SCHOOL_TRAINING = '3 months';
+export const TECH_SCHOOL_INTERNSHIP = '3 months';
+/** Next cohort start (decided by the business, Dec 2026). */
+export const TECH_SCHOOL_START_ISO = '2027-02-06T09:00:00+01:00';
+export const TECH_SCHOOL_START_LABEL = '6 February 2027';
 export const TECH_SCHOOL_PRICE_NGN = 300_000;
 
 export const TECH_SCHOOL_TRACKS: ReadonlyArray<TechSchoolTrack> = [

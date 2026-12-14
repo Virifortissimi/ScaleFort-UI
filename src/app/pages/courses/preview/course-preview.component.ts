@@ -37,7 +37,7 @@ const TRACK_DATA: Record<string, TrackData> = {
     icon: '🎨',
     subtitle: 'Master React, modern JavaScript, and responsive design to build beautiful, high-performance web applications.',
     stats: [
-      { label: 'Duration', value: '12 Weeks' },
+      { label: 'Duration', value: '6 Months' },
       { label: 'Level', value: 'Beginner' },
       { label: 'Fee', value: FEE },
       { label: 'Format', value: 'Online, Live' },
@@ -63,7 +63,7 @@ const TRACK_DATA: Record<string, TrackData> = {
     icon: '🔷',
     subtitle: 'Build enterprise-grade applications with C# and the .NET ecosystem, from APIs to full-stack solutions.',
     stats: [
-      { label: 'Duration', value: '12 Weeks' },
+      { label: 'Duration', value: '6 Months' },
       { label: 'Level', value: 'Beginner' },
       { label: 'Fee', value: FEE },
       { label: 'Format', value: 'Online, Live' },
@@ -89,7 +89,7 @@ const TRACK_DATA: Record<string, TrackData> = {
     icon: '🤖',
     subtitle: 'Learn to plan, build, test and ship real software with AI coding assistants and LLM APIs.',
     stats: [
-      { label: 'Duration', value: '12 Weeks' },
+      { label: 'Duration', value: '6 Months' },
       { label: 'Level', value: 'Beginner' },
       { label: 'Fee', value: FEE },
       { label: 'Format', value: 'Online, Live' },
@@ -117,7 +117,7 @@ const DEFAULT_TRACK: TrackData = {
   icon: '🎓',
   subtitle: 'Explore a guided preview of our tech curriculum and discover the path that fits your career goals.',
   stats: [
-    { label: 'Duration', value: '12 Weeks' },
+    { label: 'Duration', value: '6 Months' },
     { label: 'Level', value: 'Beginner' },
     { label: 'Fee', value: FEE },
     { label: 'Format', value: 'Online, Live' },

@@ -97,11 +97,9 @@ test.describe('Site review regressions', () => {
     await fillField(page.getByLabel('Full Name'), 'Chidi Nwosu');
     await fillField(page.getByLabel('Email', { exact: true }), 'chidi@example.com');
     await fillField(page.getByLabel('Phone', { exact: true }), '0803 123 4567');
-    await page.getByRole('button', { name: 'Continue' }).click();
     await fillField(page.getByLabel('Current Occupation'), 'Analyst');
     await chooseOption(page.getByLabel('Experience Level'), 'beginner');
-    await expect(page.getByLabel('Preferred Track')).toHaveValue('Frontend Engineering');
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByRole('radio', { name: /^Frontend Engineering/ })).toBeChecked();
 
     const submit = page.getByRole('button', { name: 'Submit & Continue to Payment' });
     const dialog = page.getByRole('dialog', { name: 'Pay with Paystack' });

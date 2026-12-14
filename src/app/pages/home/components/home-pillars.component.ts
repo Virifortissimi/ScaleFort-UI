@@ -76,7 +76,7 @@ export class HomePillarsComponent {
       tab: 'For career starters',
       name: 'Tech School',
       pitch: 'Industry-driven curriculum with hands-on learning, real internships, and recruitment support.',
-      points: ['3 focused tracks: .NET, Frontend and Coding with AI', '12 weeks per phase, 100% remote with live classes', 'Internship experience and recruitment support'],
+      points: ['3 focused tracks: .NET, Frontend and Coding with AI', '3 months of training + a 3-month internship, 100% remote', 'Internship experience and recruitment support'],
       primary: { label: 'Explore courses', link: '/tech-school/courses' },
       secondary: { label: 'Apply now', link: '/tech-school/apply' },
       image: 'assets/images/home/home-video-1.png',

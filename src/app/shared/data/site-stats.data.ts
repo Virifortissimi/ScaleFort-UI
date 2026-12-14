@@ -43,6 +43,6 @@ export const CORPORATE_STATS: ReadonlyArray<SiteStat> = [
 export const TECH_SCHOOL_STATS: ReadonlyArray<SiteStat> = [
   SITE_STATS.learnersTrained,
   SITE_STATS.trainingTracks,
-  { value: 12, label: 'Weeks per phase' },
+  { value: 6, label: 'Months: training + internship' },
   { value: 100, suffix: '%', label: 'Remote, live classes' },
 ];

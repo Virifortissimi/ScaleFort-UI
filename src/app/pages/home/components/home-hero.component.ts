@@ -65,13 +65,13 @@ import { SITE_STATS } from '../../../shared/data/site-stats.data';
             </picture>
             <figcaption class="tile__chip">
               <span class="hero__dot" aria-hidden="true"></span>
-              2027 cohorts · 100% remote
+              Next cohort: 6 February 2027
             </figcaption>
           </figure>
 
           <a routerLink="/tech-school" class="tile tile--school no-underline">
             <span class="tile__label">Tech School</span>
-            <span class="tile__title">3 tracks. 12 weeks. <span class="nowrap">Job&#8209;ready.</span></span>
+            <span class="tile__title">3 tracks. Starts 6 Feb 2027.</span>
             <span class="tile__arrow" aria-hidden="true">↗</span>
           </a>
 

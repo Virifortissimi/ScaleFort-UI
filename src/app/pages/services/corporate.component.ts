@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { SchemaService } from '../../core/services/schema.service';
 import {
   CtaBandComponent,
   SectionHeadComponent,
   StatBandComponent,
-  TabComponent,
-  TabsComponent,
+  PageHeroComponent,
+  type PageHeroTile,
   TimelineComponent,
 } from '../../shared/sections';
 import { CORPORATE_STATS } from '../../shared/data/site-stats.data';
@@ -34,54 +33,49 @@ interface Differentiator {
 @Component({
   selector: 'app-corporate-training',
   standalone: true,
-  imports: [RouterLink, CtaBandComponent, SectionHeadComponent, StatBandComponent, TabComponent, TabsComponent, TimelineComponent],
+  imports: [CtaBandComponent, PageHeroComponent, SectionHeadComponent, StatBandComponent, TimelineComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="section">
-      <div class="container-base grid grid-cols-1 gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-        <div>
-          <p class="overline mb-4 !text-accent-corporate">Custom programmes for teams of 5 to 100+</p>
-          <h1 class="type-display text-ink m-0">Future-proof your workforce</h1>
-          <p class="type-body-l text-ink-soft mt-6 mb-8 max-w-2xl">
-            Transform your organisation's capabilities with tailored training aligned directly with your business objectives and KPIs.
-          </p>
-          <div class="flex flex-col sm:flex-row gap-3">
-            <a routerLink="/corporate-training/apply" class="btn-primary btn-lg no-underline">Schedule a consultation</a>
-            <a [href]="brochurePath" download="Scalefort-Corporate-Training-Brochure.pdf" class="btn-secondary btn-lg no-underline">Download brochure</a>
-          </div>
-        </div>
-        <div class="overflow-hidden rounded-[2rem] border border-line bg-surface-raised p-3">
-          <img [src]="heroImage" alt="Custom corporate training dashboard and workshop planning illustration" class="w-full rounded-[1.4rem] object-cover" loading="eager" decoding="async" />
-        </div>
-      </div>
-    </section>
+    <app-page-hero
+      eyebrow="Corporate Training"
+      title="Future-proof"
+      accentText="your workforce."
+      accent="rose"
+      lead="Tailored technology training for teams of 5 to 100+, built around your business objectives and KPIs and delivered by practitioners."
+      [primary]="{ label: 'Schedule a consultation', link: '/corporate-training/apply' }"
+      [secondary]="{ label: 'Download brochure', href: brochurePath, download: 'Scalefort-Corporate-Training-Brochure.pdf' }"
+      [facts]="facts"
+      [tiles]="heroTiles"
+    />
 
     <app-stat-band [stats]="stats" eyebrow="Upskilling outcomes" title="Training designed for measurable business impact" />
 
     <section class="section">
       <div class="container-base">
-        <app-section-head eyebrow="Training programmes" title="Programmes for every part of your organisation" />
-        <app-tabs label="Programme audiences">
-          @for (group of programGroups; track group.label) {
-            <app-tab [label]="group.label">
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <span id="programmes" class="block relative -top-24" aria-hidden="true"></span>
+        <app-section-head eyebrow="Training programmes" title="Programmes for every part of your organisation" lead="Every programme can be adapted in depth, format and pacing, or combined into one learning journey." />
+        <div class="grid gap-10">
+          @for (group of programGroups; track group.label; let gi = $index) {
+            <div class="grid grid-cols-1 lg:grid-cols-[14rem_1fr] gap-6">
+              <div class="lg:pt-2">
+                <p class="m-0 text-sm font-bold text-ink-muted">0{{ gi + 1 }}</p>
+                <h3 class="type-h3 text-ink mt-1 mb-0">{{ group.label }}</h3>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 @for (program of group.programs; track program.title) {
-                  <article class="grid gap-5 sm:grid-cols-[12rem_1fr] rounded-[1.25rem] border border-line bg-surface-raised p-5">
-                    <img [src]="program.image" [alt]="program.imageAlt" class="w-full h-40 sm:h-full object-cover rounded-xl" loading="lazy" decoding="async" />
-                    <div class="flex flex-col">
-                      <h3 class="type-h3 text-ink m-0">{{ program.title }}</h3>
-                      <p class="mt-2 mb-4 text-ink-soft">{{ program.description }}</p>
-                      <dl class="mt-auto grid grid-cols-2 gap-3 border-t border-line pt-4 m-0 text-sm">
-                        <div><dt class="text-ink-muted">Duration</dt><dd class="m-0 font-semibold text-ink">{{ program.duration }}</dd></div>
-                        <div><dt class="text-ink-muted">Group size</dt><dd class="m-0 font-semibold text-ink">{{ program.size }}</dd></div>
-                      </dl>
-                    </div>
+                  <article class="flex flex-col rounded-[1.25rem] border border-line bg-surface p-5">
+                    <h4 class="text-lg font-bold text-ink m-0">{{ program.title }}</h4>
+                    <p class="mt-2 mb-5 text-ink-soft">{{ program.description }}</p>
+                    <dl class="mt-auto flex flex-wrap gap-2 m-0">
+                      <div class="tag"><dt class="sr-only">Duration</dt><dd class="m-0">{{ program.duration }}</dd></div>
+                      <div class="tag"><dt class="sr-only">Group size</dt><dd class="m-0">{{ program.size }}</dd></div>
+                    </dl>
                   </article>
                 }
               </div>
-            </app-tab>
+            </div>
           }
-        </app-tabs>
+        </div>
       </div>
     </section>
 
@@ -122,7 +116,14 @@ interface Differentiator {
 export class CorporateTrainingComponent implements OnInit {
   private readonly schema = inject(SchemaService);
   readonly brochurePath = 'assets/pdf/Scalefort Corporate Training Professional Brochure Design.pdf';
-  readonly heroImage = 'assets/images/corporate/hero-training-command-center.svg';
+  readonly facts: ReadonlyArray<string> = ['On-site, virtual or hybrid', 'Custom curriculum', 'Before-and-after assessments'];
+
+  readonly heroTiles: ReadonlyArray<PageHeroTile> = [
+    { label: 'Engagements', title: 'Teams of 5 to 100+', body: 'From 6-hour workshops to 3-weekend programmes.', tone: 'ink', wide: true, link: '/corporate-training/apply' },
+    { label: 'Engineering teams', title: 'Technical upskilling and cloud', tone: 'rose', fragment: 'programmes' },
+    { label: 'Leaders', title: 'Leadership and agile ways of working', tone: 'amber', fragment: 'programmes' },
+    { label: 'Whole organisation', title: 'Data literacy and cybersecurity awareness', tone: 'light', wide: true, fragment: 'programmes' },
+  ];
   readonly stats = CORPORATE_STATS;
 
   readonly programGroups: ReadonlyArray<ProgramGroup> = [

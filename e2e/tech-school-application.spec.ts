@@ -12,15 +12,15 @@ async function completePersonalDetails(page: Page): Promise<void> {
   await fillField(page.getByLabel('Full Name'), applicant.name);
   await fillField(page.getByLabel('Email', { exact: true }), applicant.email);
   await fillField(page.getByLabel('Phone', { exact: true }), applicant.phone);
-  await page.getByRole('button', { name: 'Continue' }).click();
 }
 
 async function completeBackground(page: Page, track = 'Coding with AI'): Promise<void> {
   await fillField(page.getByLabel('Current Occupation'), applicant.occupation);
   await chooseOption(page.getByLabel('Experience Level'), 'beginner');
-  await chooseOption(page.getByLabel('Preferred Track'), track);
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('radio', { name: new RegExp('^' + track.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).check({ force: true }); // the card around the radio takes the click, as it does for a real user
 }
+
+const submitButton = (page: Page) => page.getByRole('button', { name: 'Submit & Continue to Payment' });
 
 test.describe('Tech School application', () => {
   test('applicant applies, pays via Paystack, and sees confirmation', async ({ page, api }) => {
@@ -68,13 +68,13 @@ test.describe('Tech School application', () => {
     await completePersonalDetails(page);
     await completeBackground(page);
 
-    // Step 3: choose the instalment plan and check the live summary follows.
-    await page.getByText('Instalment - NGN 150,000 upfront').click();
+    // Choose the instalment plan and check the live summary follows.
+    await page.locator('label.choice', { hasText: 'Instalment' }).click();
     const summary = page.locator('form aside article').first();
     await expect(summary).toContainText('Coding with AI');
     await expect(summary).toContainText('NGN 150,000');
 
-    await page.getByRole('button', { name: 'Submit & Continue to Payment' }).click();
+    await submitButton(page).click();
 
     const paymentDialog = page.getByRole('dialog', { name: 'Pay with Paystack' });
     await expect(paymentDialog).toBeVisible();
@@ -100,27 +100,30 @@ test.describe('Tech School application', () => {
     expect(verifyPayment.all[0].url()).toContain('reference=ref-e2e-001');
   });
 
-  test('blocks each step until required fields are valid', async ({ page }) => {
+  test('shows every missing field on one page and does not submit', async ({ page, api }) => {
+    const enrolment = await api.mock('POST', '/forms/enrolment', { json: { success: true, data: { applicationId: 'x' } } });
     await page.goto('/tech-school/apply');
 
-    await page.getByRole('button', { name: 'Continue' }).click();
+    // All three sections are on the page at once: no steps.
+    await expect(page.getByLabel('Full Name')).toBeVisible();
+    await expect(page.getByLabel('Current Occupation')).toBeVisible();
+    await expect(page.getByRole('radio', { name: /^Coding with AI/ })).toBeAttached();
+    await expect(page.locator('form').getByRole('button', { name: 'Continue', exact: true })).toHaveCount(0);
+
+    await submitButton(page).click();
     await expect(page.getByText('Please enter your full name (2-100 characters).')).toBeVisible();
     await expect(page.getByText('Please enter a valid email address.')).toBeVisible();
     await expect(page.getByText('Enter a valid Nigerian mobile number, e.g. 0803 123 4567.')).toBeVisible();
-
-    await fillField(page.getByLabel('Full Name'), applicant.name);
-    await fillField(page.getByLabel('Email', { exact: true }), applicant.email);
-    await fillField(page.getByLabel('Phone', { exact: true }), '12345');
-    await page.getByRole('button', { name: 'Continue' }).click();
-    await expect(page.getByText('Enter a valid Nigerian mobile number, e.g. 0803 123 4567.')).toBeVisible();
-    await expect(page.getByLabel('Current Occupation')).toBeHidden();
-
-    await fillField(page.getByLabel('Phone', { exact: true }), applicant.phone);
-    await page.getByRole('button', { name: 'Continue' }).click();
-
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByText('Please enter your current occupation.')).toBeVisible();
     await expect(page.getByText('Please select a track.')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Submit & Continue to Payment' })).toBeHidden();
+    // Focus moves to the first field that needs attention.
+    await expect(page.getByLabel('Full Name')).toBeFocused();
+
+    await completePersonalDetails(page);
+    await fillField(page.getByLabel('Phone', { exact: true }), '12345');
+    await submitButton(page).click();
+    await expect(page.getByText('Enter a valid Nigerian mobile number, e.g. 0803 123 4567.')).toBeVisible();
+    expect(enrolment.count).toBe(0);
   });
 
   test('keeps a draft across reloads and honours track/plan links', async ({ page }) => {
@@ -128,15 +131,13 @@ test.describe('Tech School application', () => {
     await page.goto('/tech-school/apply?track=Backend%20Development%20(.NET)&plan=secure_slot');
 
     await completePersonalDetails(page);
-    await expect(page.getByLabel('Preferred Track')).toHaveValue('.NET Engineering');
+    await expect(page.getByRole('radio', { name: /^\.NET Engineering/ })).toBeChecked();
 
     await page.reload();
 
-    // Still on step 2 with the details restored from the local draft.
-    await expect(page.getByLabel('Preferred Track')).toHaveValue('.NET Engineering');
-    await page.getByRole('button', { name: 'Back' }).click();
+    // Details are restored from the local draft.
+    await expect(page.getByRole('radio', { name: /^\.NET Engineering/ })).toBeChecked();
     await expect(page.getByLabel('Full Name')).toHaveValue(applicant.name);
-    await page.getByRole('button', { name: 'Continue' }).click();
 
     await completeBackground(page, '.NET Engineering');
     const summary = page.locator('form aside article').first();
@@ -150,7 +151,7 @@ test.describe('Tech School application', () => {
     await page.goto('/tech-school/apply');
     await completePersonalDetails(page);
     await completeBackground(page);
-    await page.getByRole('button', { name: 'Submit & Continue to Payment' }).click();
+    await submitButton(page).click();
 
     await expect(page.locator('form').getByRole('alert')).toHaveText(
       "We couldn't submit your application right now. Please try again."

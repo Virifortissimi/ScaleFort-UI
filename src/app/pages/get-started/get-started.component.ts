@@ -9,7 +9,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { debounceTime } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TRACK_NAMES, normalizeTrackName } from '../../shared/data/tracks.data';
+import { TECH_SCHOOL_TRACKS, normalizeTrackName } from '../../shared/data/tracks.data';
 import { nigerianPhoneValidator } from '../../shared/validators/phone';
 
 type PaymentPlan = 'full' | 'instalment' | 'secure_slot';
@@ -50,204 +50,157 @@ const PLAN_SUMMARIES: Record<PaymentPlan, PaymentPlanSummary> = {
   imports: [ReactiveFormsModule, NgClass],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="section bg-bg-white">
-      <div class="container-base max-w-4xl">
-        <div class="text-center mb-10">
-          <p class="overline mb-2">Tech School Application</p>
-          <h1 class="text-h1 font-bold text-text-primary mb-3">Apply to Scalefort Tech School</h1>
-          <p class="text-text-muted">Complete the 3-step form below. We will review and respond within 24-48 hours.</p>
-        </div>
+    <section class="apply">
+      <div class="container-base apply__wrap">
+        <header class="apply__head">
+          <p class="apply__eyebrow"><span class="apply__dot" aria-hidden="true"></span>Tech School · 2027 cohorts</p>
+          <h1 class="apply__title">Apply to Scalefort Tech School</h1>
+          <p class="apply__lead">One short form. Pick your track and payment plan, then pay securely with Paystack. Our admissions team reviews every application and responds within 24–48 hours.</p>
+          <ul class="apply__facts" aria-label="Programme at a glance">
+            <li>Starts 6 February 2027</li>
+            <li>3 months training + 3 months internship</li>
+            <li>100% remote, live classes</li>
+          </ul>
+        </header>
 
         @if (status() === 'success') {
-          <div class="card-base border-success text-center mb-8">
-            <h2 class="text-h3 font-semibold text-text-primary mb-2">Application Received</h2>
-            <p class="text-text-muted">Thank you. Our admissions team has received your details and will contact you with next steps.</p>
+          <div class="apply__banner apply__banner--ok" role="status">
+            <strong>Application received.</strong> Our admissions team has your details and will contact you with next steps.
           </div>
         }
-
         @if (status() === 'preparing_payment') {
-          <div class="card-base border-border-base text-center mb-8">
-            <h2 class="text-h3 font-semibold text-text-primary mb-2">Preparing Payment</h2>
-            <p class="text-text-muted">Hold on while we set up your Paystack checkout...</p>
+          <div class="apply__banner" role="status">
+            <strong>Preparing payment…</strong> Hold on while we set up your Paystack checkout.
           </div>
         }
 
-        <div class="grid grid-cols-3 gap-3 mb-8">
-          @for (idx of stepNumbers; track idx) {
-            <div [ngClass]="stepClass(idx)" class="rounded-pill px-4 py-2 text-center text-sm font-semibold border">Step {{ idx }}</div>
-          }
-        </div>
-
-        <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="form-elevated">
-          @if (step() === 1) {
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div class="md:col-span-2">
-                <label for="name" class="text-sm font-medium text-text-body">Full Name</label>
-                <input id="name" type="text" formControlName="name" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white text-base text-text-primary" placeholder="Your full name" />
-                @if (isInvalid('name')) { <p class="text-xs text-error mt-1" role="alert">Please enter your full name (2-100 characters).</p> }
-              </div>
-
-              <div>
-                <label for="email" class="text-sm font-medium text-text-body">Email</label>
-                <input id="email" type="email" formControlName="email" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white text-base text-text-primary" placeholder="you@example.com" />
-                @if (isInvalid('email')) { <p class="text-xs text-error mt-1" role="alert">Please enter a valid email address.</p> }
-              </div>
-
-              <div>
-                <label for="phone" class="text-sm font-medium text-text-body">Phone</label>
-                <input id="phone" type="tel" formControlName="phone" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white text-base text-text-primary" placeholder="+234..." />
-                @if (isInvalid('phone')) { <p class="text-xs text-error mt-1" role="alert">Enter a valid Nigerian mobile number, e.g. 0803 123 4567.</p> }
-              </div>
-
-              <div class="md:col-span-2">
-                <label for="whatsapp" class="text-sm font-medium text-text-body">WhatsApp Number (optional)</label>
-                <input id="whatsapp" type="tel" formControlName="whatsapp" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white text-base text-text-primary" placeholder="+234..." />
-                @if (isInvalid('whatsapp')) { <p class="text-xs text-error mt-1" role="alert">Enter a valid Nigerian WhatsApp number, or leave it blank.</p> }
-              </div>
-            </div>
-          }
-
-          @if (step() === 2) {
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label for="occupation" class="text-sm font-medium text-text-body">Current Occupation</label>
-                <input id="occupation" type="text" formControlName="occupation" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white text-base text-text-primary" />
-                @if (isInvalid('occupation')) { <p class="text-xs text-error mt-1" role="alert">Please enter your current occupation.</p> }
-              </div>
-
-              <div>
-                <label for="experience" class="text-sm font-medium text-text-body">Experience Level</label>
-                <select id="experience" formControlName="experience" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white text-base text-text-primary">
-                  <option value="">Select level</option>
-                  <option value="beginner">Beginner</option>
-                  <option value="intermediate">Intermediate</option>
-                  <option value="advanced">Advanced</option>
-                </select>
-                @if (isInvalid('experience')) { <p class="text-xs text-error mt-1" role="alert">Please choose your experience level.</p> }
-              </div>
-
-              <div class="md:col-span-2">
-                <label for="track" class="text-sm font-medium text-text-body">Preferred Track</label>
-                <select id="track" formControlName="track" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white text-base text-text-primary">
-                  <option value="">Select track</option>
-                  @for (track of tracks; track track) {
-                    <option [value]="track">{{ track }}</option>
-                  }
-                </select>
-                @if (isInvalid('track')) { <p class="text-xs text-error mt-1" role="alert">Please select a track.</p> }
-              </div>
-            </div>
-          }
-
-          @if (step() === 3) {
-            <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-5">
-              <div class="space-y-5">
-                <p class="text-sm font-medium text-text-body">Choose Payment Plan</p>
-                <label class="block border border-border-base rounded-card p-4 cursor-pointer" [ngClass]="form.controls.plan.value === 'full' ? 'ring-2 ring-btn-dark' : ''">
-                  <input type="radio" class="sr-only" formControlName="plan" value="full" />
-                  <p class="font-semibold text-text-primary">Full Payment - NGN 300,000</p>
-                  <p class="text-sm text-text-muted">Pay once, with no balance to track afterwards.</p>
-                </label>
-                <label class="block border border-border-base rounded-card p-4 cursor-pointer" [ngClass]="form.controls.plan.value === 'instalment' ? 'ring-2 ring-btn-dark' : ''">
-                  <input type="radio" class="sr-only" formControlName="plan" value="instalment" />
-                  <p class="font-semibold text-text-primary">Instalment - NGN 150,000 upfront</p>
-                  <p class="text-sm text-text-muted">Pay balance within 2 months of starting.</p>
-                </label>
-                <label class="block border border-border-base rounded-card p-4 cursor-pointer" [ngClass]="form.controls.plan.value === 'secure_slot' ? 'ring-2 ring-btn-dark' : ''">
-                  <input type="radio" class="sr-only" formControlName="plan" value="secure_slot" />
-                  <p class="font-semibold text-text-primary">Secure Slot - NGN 50,000</p>
-                  <p class="text-sm text-text-muted">Reserve your seat now and complete payment later with admissions guidance.</p>
-                </label>
-
-                <div>
-                  <label for="referral" class="text-sm font-medium text-text-body">How did you hear about us? (optional)</label>
-                  <input id="referral" type="text" formControlName="referral" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white text-base text-text-primary" />
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="apply__grid">
+          <div class="apply__main">
+            <!-- 1. About you -->
+            <fieldset class="apply__section">
+              <legend class="apply__legend"><span class="apply__num">1</span>About you</legend>
+              <div class="apply__fields">
+                <div class="apply__field apply__field--wide">
+                  <label for="name">Full Name</label>
+                  <input id="name" type="text" formControlName="name" autocomplete="name" placeholder="Your full name" [attr.aria-invalid]="isInvalid('name')" />
+                  @if (isInvalid('name')) { <p class="apply__error" role="alert">Please enter your full name (2-100 characters).</p> }
                 </div>
+                <div class="apply__field">
+                  <label for="email">Email</label>
+                  <input id="email" type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" [attr.aria-invalid]="isInvalid('email')" />
+                  @if (isInvalid('email')) { <p class="apply__error" role="alert">Please enter a valid email address.</p> }
+                </div>
+                <div class="apply__field">
+                  <label for="phone">Phone</label>
+                  <input id="phone" type="tel" formControlName="phone" autocomplete="tel" placeholder="0803 123 4567" [attr.aria-invalid]="isInvalid('phone')" />
+                  @if (isInvalid('phone')) { <p class="apply__error" role="alert">Enter a valid Nigerian mobile number, e.g. 0803 123 4567.</p> }
+                </div>
+                <div class="apply__field">
+                  <label for="whatsapp">WhatsApp Number <span class="apply__opt">(optional)</span></label>
+                  <input id="whatsapp" type="tel" formControlName="whatsapp" placeholder="If different from your phone" [attr.aria-invalid]="isInvalid('whatsapp')" />
+                  @if (isInvalid('whatsapp')) { <p class="apply__error" role="alert">Enter a valid Nigerian WhatsApp number, or leave it blank.</p> }
+                </div>
+                <div class="apply__field">
+                  <label for="occupation">Current Occupation</label>
+                  <input id="occupation" type="text" formControlName="occupation" autocomplete="organization-title" placeholder="e.g. Student, Accountant" [attr.aria-invalid]="isInvalid('occupation')" />
+                  @if (isInvalid('occupation')) { <p class="apply__error" role="alert">Please enter your current occupation.</p> }
+                </div>
+                <div class="apply__field apply__field--wide">
+                  <label for="experience">Experience Level</label>
+                  <select id="experience" formControlName="experience" [attr.aria-invalid]="isInvalid('experience')">
+                    <option value="">Select level</option>
+                    <option value="beginner">Beginner: new to coding</option>
+                    <option value="intermediate">Intermediate: built a few projects</option>
+                    <option value="advanced">Advanced: working in tech</option>
+                  </select>
+                  @if (isInvalid('experience')) { <p class="apply__error" role="alert">Please choose your experience level.</p> }
+                </div>
+              </div>
+            </fieldset>
 
-                <div>
-                  <label for="referralId" class="text-sm font-medium text-text-body">Referral ID (optional)</label>
-                  <div class="mt-2 flex flex-col sm:flex-row gap-2">
-                    <input
-                      id="referralId"
-                      type="text"
-                      formControlName="referralId"
-                      (blur)="validateReferralId()"
-                      class="w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white text-base text-text-primary"
-                      placeholder="Enter referral code"
-                    />
-                    <button
-                      type="button"
-                      class="btn-secondary sm:w-auto"
-                      (click)="validateReferralId()"
-                      [disabled]="!form.controls.referralId.value || referralValidationStatus() === 'checking'"
-                    >
-                      {{ referralValidationStatus() === 'checking' ? 'Checking...' : 'Validate' }}
-                    </button>
+            <!-- 2. Track -->
+            <fieldset class="apply__section">
+              <legend class="apply__legend"><span class="apply__num">2</span>Preferred Track</legend>
+              <div class="apply__choices apply__choices--3">
+                @for (t of trackOptions; track t.title) {
+                  <label class="choice" [class.is-selected]="form.controls.track.value === t.title">
+                    <input type="radio" class="sr-only" formControlName="track" [value]="t.title" />
+                    <span class="choice__swatch" [ngClass]="'choice__swatch--' + t.slug" aria-hidden="true"></span>
+                    <span class="choice__title">{{ t.title }}</span>
+                    <span class="choice__body">{{ t.tags.slice(0, 3).join(' · ') }}</span>
+                  </label>
+                }
+              </div>
+              @if (isInvalid('track')) { <p class="apply__error" role="alert">Please select a track.</p> }
+            </fieldset>
+
+            <!-- 3. Payment plan -->
+            <fieldset class="apply__section">
+              <legend class="apply__legend"><span class="apply__num">3</span>Payment Plan</legend>
+              <div class="apply__choices apply__choices--3">
+                @for (p of planOptions; track p.value) {
+                  <label class="choice" [class.is-selected]="form.controls.plan.value === p.value">
+                    <input type="radio" class="sr-only" formControlName="plan" [value]="p.value" />
+                    <span class="choice__title">{{ p.title }}</span>
+                    <span class="choice__price">{{ formatNaira(p.dueNow) }} <small>{{ p.when }}</small></span>
+                    <span class="choice__body">{{ p.detail }}</span>
+                  </label>
+                }
+              </div>
+
+              <details class="apply__more" [open]="!!form.controls.referralId.value || !!form.controls.referral.value">
+                <summary>Have a referral code, or want to tell us how you heard about us?</summary>
+                <div class="apply__fields">
+                  <div class="apply__field">
+                    <label for="referral">How did you hear about us? <span class="apply__opt">(optional)</span></label>
+                    <input id="referral" type="text" formControlName="referral" placeholder="e.g. Instagram, a friend" />
                   </div>
-                  @if (referralValidationStatus() === 'valid') {
-                    <p class="text-xs text-success mt-2" role="status">Referral ID is valid.</p>
-                  }
-                  @if (referralValidationStatus() === 'invalid') {
-                    <p class="text-xs text-error mt-2" role="alert">Referral ID is invalid. Please check and try again.</p>
-                  }
+                  <div class="apply__field">
+                    <label for="referralId">Referral ID <span class="apply__opt">(optional)</span></label>
+                    <div class="apply__inline">
+                      <input id="referralId" type="text" formControlName="referralId" (blur)="validateReferralId()" placeholder="Enter referral code" />
+                      <button type="button" class="btn-secondary" (click)="validateReferralId()" [disabled]="!form.controls.referralId.value || referralValidationStatus() === 'checking'">
+                        {{ referralValidationStatus() === 'checking' ? 'Checking...' : 'Validate' }}
+                      </button>
+                    </div>
+                    @if (referralValidationStatus() === 'valid') { <p class="apply__ok" role="status">Referral ID is valid.</p> }
+                    @if (referralValidationStatus() === 'invalid') { <p class="apply__error" role="alert">Referral ID is invalid. Please check and try again.</p> }
+                  </div>
                 </div>
+              </details>
+            </fieldset>
+          </div>
+
+          <aside class="apply__aside">
+            <article class="summary">
+              <p class="summary__eyebrow">Your application</p>
+              <dl class="summary__list">
+                <div><dt>Track</dt><dd>{{ form.controls.track.value || 'Not selected yet' }}</dd></div>
+                <div><dt>Plan</dt><dd>{{ planSummary().title }}</dd></div>
+                <div><dt>Balance</dt><dd>{{ planSummary().balance }}</dd></div>
+              </dl>
+              <div class="summary__due">
+                <span>Due now</span>
+                <strong>{{ formatNaira(planSummary().dueNow) }}</strong>
               </div>
 
-              <aside class="space-y-4">
-                <article class="rounded-card border border-border-base bg-bg-subtle p-4">
-                  <p class="text-xs font-semibold uppercase tracking-overline text-text-muted mb-2">Live Summary</p>
-                  <h3 class="text-base font-semibold text-text-primary mb-3">{{ planSummary().title }}</h3>
-                  <dl class="m-0 space-y-2 text-sm">
-                    <div class="flex items-center justify-between gap-2">
-                      <dt class="text-text-muted">Track</dt>
-                      <dd class="m-0 text-text-primary font-medium text-right">{{ form.controls.track.value || 'Select in step 2' }}</dd>
-                    </div>
-                    <div class="flex items-center justify-between gap-2">
-                      <dt class="text-text-muted">Due now</dt>
-                      <dd class="m-0 text-text-primary font-semibold">{{ formatNaira(planSummary().dueNow) }}</dd>
-                    </div>
-                    <div class="flex items-center justify-between gap-2">
-                      <dt class="text-text-muted">Balance</dt>
-                      <dd class="m-0 text-text-primary font-medium text-right">{{ planSummary().balance }}</dd>
-                    </div>
-                  </dl>
-                  <p class="mt-3 mb-0 text-xs text-text-muted">{{ planSummary().note }}</p>
-                  @if (lastSavedAt()) {
-                    <p class="mt-2 mb-0 text-xs text-success" role="status">Draft auto-saved at {{ lastSavedAt() }}.</p>
-                  }
-                </article>
+              @if (status() === 'error') {
+                <p class="apply__error apply__error--box" role="alert">We couldn't submit your application right now. Please try again.</p>
+              }
 
-                <article class="rounded-card border border-green-100 bg-green-50 p-4">
-                  <p class="text-xs font-semibold uppercase tracking-overline text-green-700 mb-2">Trust Signals</p>
-                  <ul class="list-disc pl-5 m-0 space-y-1 text-xs text-green-900">
-                    @for (item of trustSignals; track item) {
-                      <li>{{ item }}</li>
-                    }
-                  </ul>
-                </article>
-              </aside>
-            </div>
-          }
-
-          @if (status() === 'error') {
-            <p class="text-sm text-error mt-6" role="alert">We couldn't submit your application right now. Please try again.</p>
-          }
-
-          <div class="mt-8 flex flex-col sm:flex-row gap-3 sm:justify-between">
-            @if (step() > 1) {
-              <button type="button" (click)="prevStep()" class="btn-secondary">Back</button>
-            }
-
-            @if (step() < 3) {
-              <button type="button" (click)="nextStep()" class="btn-primary sm:ml-auto">Continue</button>
-            } @else {
-              <button type="submit" [disabled]="loading() || status() === 'preparing_payment'" [attr.aria-busy]="loading() || status() === 'preparing_payment'" class="btn-primary sm:ml-auto disabled:opacity-50 disabled:cursor-not-allowed">
+              <button type="submit" [disabled]="loading() || status() === 'preparing_payment'" [attr.aria-busy]="loading() || status() === 'preparing_payment'" class="btn-primary summary__submit disabled:opacity-50 disabled:cursor-not-allowed">
                 {{ loading() ? 'Submitting...' : status() === 'preparing_payment' ? 'Preparing Payment...' : 'Submit & Continue to Payment' }}
               </button>
-            }
-          </div>
-        </form>
 
+              <ul class="summary__trust">
+                @for (item of trustSignals; track item) { <li>{{ item }}</li> }
+              </ul>
+              @if (lastSavedAt()) {
+                <p class="summary__saved" role="status">Draft saved at {{ lastSavedAt() }}</p>
+              }
+            </article>
+          </aside>
+        </form>
       </div>
     </section>
 
@@ -279,6 +232,123 @@ const PLAN_SUMMARIES: Record<PaymentPlan, PaymentPlanSummary> = {
   styles: [`
     :host {
       display: block;
+    }
+
+    .apply { padding-block: 120px 96px; }
+    .apply__head { max-width: 46rem; margin-bottom: 2.5rem; }
+    .apply__eyebrow {
+      display: inline-flex; align-items: center; gap: 0.55rem; margin: 0 0 1.1rem;
+      padding: 0.4rem 0.9rem; border: 1px solid var(--border-default); border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600; color: var(--ink-secondary);
+    }
+    .apply__dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--green-500); }
+    .apply__title {
+      margin: 0; font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-weight: 800;
+      font-size: clamp(2.2rem, 4.4vw, 3.4rem); line-height: 1.02; letter-spacing: -0.04em; color: var(--ink-primary);
+    }
+    .apply__lead { margin: 1rem 0 0; font-size: 1.05rem; line-height: 1.6; color: var(--ink-secondary); }
+    .apply__facts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+    .apply__facts li {
+      padding: 0.35rem 0.8rem; border-radius: 999px; background: var(--surface-subtle);
+      font-size: 0.82rem; font-weight: 600; color: var(--ink-primary);
+    }
+    .apply__banner {
+      margin-bottom: 1.5rem; padding: 1rem 1.25rem; border-radius: 1rem;
+      border: 1px solid var(--border-default); background: var(--surface-subtle); color: var(--ink-primary);
+    }
+    .apply__banner--ok { border-color: var(--green-500); background: var(--green-50); color: #0a0a0a; }
+
+    .apply__grid { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 2rem; align-items: start; }
+    .apply__main { display: grid; gap: 1.25rem; }
+    .apply__section {
+      margin: 0; padding: 1.75rem; min-width: 0;
+      border: 1px solid var(--border-subtle); border-radius: 1.5rem; background: var(--surface-base);
+    }
+    .apply__legend {
+      display: flex; align-items: center; gap: 0.75rem; float: left; width: 100%; margin: 0 0 1.4rem; padding: 0;
+      font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-size: 1.3rem; font-weight: 700;
+      letter-spacing: -0.02em; color: var(--ink-primary);
+    }
+    .apply__legend + * { clear: both; }
+    .apply__num {
+      display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 0.6rem;
+      background: var(--ink-primary); color: var(--surface-base); font-size: 0.95rem; font-weight: 800;
+    }
+    .apply__fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1rem; }
+    .apply__field { display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; }
+    .apply__field--wide { grid-column: 1 / -1; }
+    .apply__field label { font-size: 0.88rem; font-weight: 600; color: var(--ink-primary); }
+    .apply__opt { font-weight: 400; color: var(--ink-tertiary); }
+    .apply__field input, .apply__field select {
+      width: 100%; padding: 0.8rem 1rem; border-radius: 0.8rem;
+      border: 1px solid var(--border-default); background: var(--surface-base);
+      color: var(--ink-primary); font-size: 1rem; transition: border-color 150ms ease;
+    }
+    .apply__field input:hover, .apply__field select:hover { border-color: var(--ink-tertiary); }
+    .apply__field input:focus-visible, .apply__field select:focus-visible { outline: 2px solid var(--green-500); outline-offset: 1px; border-color: var(--green-500); }
+    .apply__field [aria-invalid='true'] { border-color: var(--error, #ef4444); }
+    .apply__error { margin: 0; font-size: 0.8rem; color: var(--error, #ef4444); }
+    .apply__error--box { margin-top: 1rem; }
+    .apply__ok { margin: 0; font-size: 0.8rem; color: var(--green-600); }
+    .apply__inline { display: flex; gap: 0.5rem; }
+    .apply__inline .btn-secondary { flex: none; }
+
+    .apply__choices { display: grid; gap: 0.75rem; }
+    .apply__choices--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .choice {
+      position: relative; display: flex; flex-direction: column; gap: 0.35rem; padding: 1.1rem;
+      border: 1.5px solid var(--border-subtle); border-radius: 1rem; background: var(--surface-base);
+      cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease;
+    }
+    .choice:hover { border-color: var(--ink-tertiary); }
+    .choice:has(input:focus-visible) { outline: 2px solid var(--green-500); outline-offset: 2px; }
+    .choice.is-selected { border-color: var(--ink-primary); background: var(--surface-subtle); }
+    .choice.is-selected::after {
+      content: '✓'; position: absolute; top: 0.85rem; right: 0.85rem; display: grid; place-items: center;
+      width: 1.4rem; height: 1.4rem; border-radius: 999px; background: var(--green-500); color: #0a0a0a;
+      font-size: 0.8rem; font-weight: 800;
+    }
+    .choice__swatch { width: 1.75rem; height: 0.4rem; border-radius: 999px; margin-bottom: 0.35rem; }
+    .choice__swatch--dotnet { background: #f59e0b; }
+    .choice__swatch--frontend { background: #16c65a; }
+    .choice__swatch--coding-with-ai { background: #f43f5e; }
+    .choice__title { padding-right: 1.6rem; font-weight: 700; color: var(--ink-primary); line-height: 1.25; }
+    .choice__price { font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; color: var(--ink-primary); }
+    .choice__price small { font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 500; letter-spacing: 0; color: var(--ink-tertiary); }
+    .choice__body { font-size: 0.82rem; line-height: 1.45; color: var(--ink-tertiary); }
+
+    .apply__more { margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--border-subtle); }
+    .apply__more summary { cursor: pointer; font-size: 0.9rem; font-weight: 600; color: var(--ink-primary); }
+    .apply__more[open] summary { margin-bottom: 1rem; }
+
+    .apply__aside { position: sticky; top: 92px; }
+    .summary { padding: 1.5rem; border-radius: 1.5rem; background: var(--ink-primary); color: var(--surface-base); }
+    .summary__eyebrow { margin: 0 0 1rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.65; }
+    .summary__list { display: grid; gap: 0.7rem; margin: 0; }
+    .summary__list div { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9rem; }
+    .summary__list dt { opacity: 0.65; }
+    .summary__list dd { margin: 0; font-weight: 600; text-align: right; }
+    .summary__due {
+      display: flex; align-items: baseline; justify-content: space-between; margin-top: 1.1rem; padding-top: 1.1rem;
+      border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    }
+    .summary__due span { font-size: 0.9rem; opacity: 0.75; }
+    .summary__due strong { font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; }
+    .summary__submit { width: 100%; margin-top: 1.25rem; }
+    .summary__trust { margin: 1.1rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; font-size: 0.78rem; opacity: 0.7; }
+    .summary__trust li::before { content: '✓ '; color: var(--green-500); font-weight: 800; }
+    .summary__saved { margin: 0.9rem 0 0; font-size: 0.75rem; opacity: 0.6; }
+    .summary .apply__error { color: #fca5a5; }
+
+    @media (max-width: 1024px) {
+      .apply__grid { grid-template-columns: 1fr; }
+      .apply__aside { position: static; }
+    }
+    @media (max-width: 640px) {
+      .apply { padding-block: 100px 72px; }
+      .apply__section { padding: 1.25rem; border-radius: 1.25rem; }
+      .apply__fields, .apply__choices--3 { grid-template-columns: 1fr; }
+      .apply__inline { flex-direction: column; }
     }
 
     .payment-overlay {
@@ -354,14 +424,17 @@ export class GetStartedComponent implements OnDestroy {
   private submittedApplication: { id: string; signature: string } | null = null;
   private focusBeforeModal: HTMLElement | null = null;
 
-  readonly tracks = TRACK_NAMES;
-  readonly stepNumbers = [1, 2, 3] as const;
+  readonly trackOptions = TECH_SCHOOL_TRACKS;
+  readonly planOptions: ReadonlyArray<{ value: PaymentPlan; title: string; dueNow: number; when: string; detail: string }> = [
+    { value: 'full', title: 'Full Payment', dueNow: 300000, when: 'once', detail: 'Pay once. No balance to track afterwards.' },
+    { value: 'instalment', title: 'Instalment', dueNow: 150000, when: 'upfront', detail: 'Pay the other NGN 150,000 within 2 months of starting.' },
+    { value: 'secure_slot', title: 'Secure Slot', dueNow: 50000, when: 'today', detail: 'Reserve your seat now; admissions helps with the rest.' },
+  ];
   readonly trustSignals: ReadonlyArray<string> = [
     'Payments are processed securely via Paystack (PCI-compliant).',
     'You can verify your payment status before confirmation.',
-    'Your draft is auto-saved locally so you do not lose progress.',
+    'Your answers are saved on this device as you type.',
   ];
-  readonly step = signal<1 | 2 | 3>(1);
   readonly status = signal<'idle' | 'loading' | 'success' | 'error' | 'preparing_payment'>('idle');
   readonly loading = computed(() => this.status() === 'loading');
   readonly referralValidationStatus = signal<'idle' | 'checking' | 'valid' | 'invalid'>('idle');
@@ -402,6 +475,14 @@ export class GetStartedComponent implements OnDestroy {
     }
   }
 
+  /** Save straight away if the page is refreshed or closed inside the autosave debounce window. */
+  @HostListener('window:pagehide')
+  onPageHide(): void {
+    if (this.status() !== 'success') {
+      this.persistDraft();
+    }
+  }
+
   @HostListener('document:keydown.escape')
   onEscape(): void {
     this.closePaymentModal();
@@ -418,14 +499,6 @@ export class GetStartedComponent implements OnDestroy {
     return control.invalid && control.touched;
   }
 
-  stepClass(stepIndex: number): string {
-    return this.step() === stepIndex
-      ? 'bg-btn-dark text-white border-btn-dark'
-      : this.step() > stepIndex
-      ? 'bg-bg-white text-text-body border-border-base'
-      : 'bg-bg-subtle text-text-muted border-border-base';
-  }
-
   planSummary(): PaymentPlanSummary {
     return PLAN_SUMMARIES[this.form.controls.plan.value];
   }
@@ -434,51 +507,18 @@ export class GetStartedComponent implements OnDestroy {
     return `NGN ${amount.toLocaleString('en-NG')}`;
   }
 
-  prevStep(): void {
-    if (this.step() === 3) {
-      this.step.set(2);
-      this.persistDraft();
-      return;
-    }
-
-    this.step.set(1);
-    this.persistDraft();
-  }
-
-  nextStep(): void {
-    const currentStep = this.step();
-    const fields = currentStep === 1 ? (['name', 'email', 'phone'] as const) : (['occupation', 'experience', 'track'] as const);
-
-    fields.forEach((field) => this.form.controls[field].markAsTouched());
-
-    const isStepValid = fields.every((field) => this.form.controls[field].valid);
-    if (!isStepValid) {
-      return;
-    }
-
-    if (currentStep === 1) {
-      this.step.set(2);
-      this.persistDraft();
-      return;
-    }
-
-    this.step.set(3);
-    this.persistDraft();
-  }
-
   submit(): void {
     if (this.loading() || this.status() === 'preparing_payment') {
       return;
     }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      const step1Invalid = (['name', 'email', 'phone', 'whatsapp'] as const).some((f) => this.form.controls[f].invalid);
-      const step2Invalid = (['occupation', 'experience', 'track'] as const).some((f) => this.form.controls[f].invalid);
-      if (step1Invalid) {
-        this.step.set(1);
-      } else if (step2Invalid) {
-        this.step.set(2);
-      }
+      // Take the applicant to the first field that needs attention.
+      setTimeout(() => {
+        const first = this.host.nativeElement.querySelector<HTMLElement>('input.ng-invalid, select.ng-invalid');
+        first?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        first?.focus({ preventScroll: true });
+      });
       return;
     }
 
@@ -744,7 +784,6 @@ export class GetStartedComponent implements OnDestroy {
     }
 
     const payload = {
-      step: this.step(),
       values: this.form.getRawValue(),
       savedAt: new Date().toISOString(),
     };
@@ -769,7 +808,6 @@ export class GetStartedComponent implements OnDestroy {
 
     try {
       const parsed = JSON.parse(rawDraft) as {
-        step?: 1 | 2 | 3;
         values?: Record<string, unknown>;
         savedAt?: string;
       };
@@ -778,10 +816,6 @@ export class GetStartedComponent implements OnDestroy {
         const values = { ...parsed.values } as Partial<typeof this.form.value>;
         values.track = normalizeTrackName(values.track as string | undefined) ?? '';
         this.form.patchValue(values, { emitEvent: false });
-      }
-
-      if (parsed.step && [1, 2, 3].includes(parsed.step)) {
-        this.step.set(parsed.step);
       }
 
       if (parsed.savedAt) {

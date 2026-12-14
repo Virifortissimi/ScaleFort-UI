@@ -22,12 +22,12 @@ const SEO_MAP: Record<string, SeoConfig> = {
   '/tech-school': {
     title: 'Tech Bootcamp in Lagos | .NET, Frontend & Coding with AI | Scalefort Tech School',
     description:
-      'Three focused 12-week tracks: .NET Engineering, Frontend Engineering and Coding with AI. Learn, intern, get hired. 100% remote, NGN 300,000.',
+      'Three focused tracks: .NET Engineering, Frontend Engineering and Coding with AI. 3 months of training plus a 3-month internship, starting 6 February 2027. 100% remote, NGN 300,000.',
   },
   '/tech-school/courses': {
     title: 'Courses: .NET, Frontend & Coding with AI | Scalefort Tech School',
     description:
-      'Compare the three Scalefort Tech School tracks: .NET Engineering, Frontend Engineering and Coding with AI. 12 weeks per phase, fully remote.',
+      'Compare the three Scalefort Tech School tracks: .NET Engineering, Frontend Engineering and Coding with AI. 3 months of training and a 3-month internship, fully remote.',
   },
   '/tech-school/apply': {
     title: 'Apply Now | Scalefort Tech School',
@@ -35,16 +35,16 @@ const SEO_MAP: Record<string, SeoConfig> = {
   },
   '/courses/dotnet': {
     title: '.NET Engineering Track | Scalefort Tech School',
-    description: 'Build production APIs and enterprise systems with C#, ASP.NET Core and SQL. 12 weeks, remote, with internship.',
+    description: 'Build production APIs and enterprise systems with C#, ASP.NET Core and SQL. 3 months of training plus a 3-month internship, remote.',
   },
   '/courses/frontend': {
     title: 'Frontend Engineering Track | Scalefort Tech School',
-    description: 'Build fast, accessible web apps with HTML, CSS, JavaScript, TypeScript and React. 12 weeks, remote, with internship.',
+    description: 'Build fast, accessible web apps with HTML, CSS, JavaScript, TypeScript and React. 3 months of training plus a 3-month internship, remote.',
   },
   '/courses/coding-with-ai': {
     title: 'Coding with AI Track | Scalefort Tech School',
     description:
-      'Learn to design, build, test and ship software with AI coding assistants and LLM APIs. 12 weeks, remote, with internship.',
+      'Learn to design, build, test and ship software with AI coding assistants and LLM APIs. 3 months of training plus a 3-month internship, remote.',
   },
   '/it-services': {
     title: 'Web Development & IT Solutions in Lagos | Scalefort',

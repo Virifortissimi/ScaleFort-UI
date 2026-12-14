@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PlanCardComponent } from '../../shared/components/plan-card.component';
-import { CohortCountdownComponent } from '../../shared/components/cohort-countdown.component';
 import { PlanConfig } from '../../shared/models/plan.model';
 import { SchemaService } from '../../core/services/schema.service';
 import { FaqService } from '../faq/services/faq.service';
@@ -12,10 +11,12 @@ import {
   SectionHeadComponent,
   StatBandComponent,
   TimelineComponent,
+  PageHeroComponent,
+  type PageHeroTile,
 } from '../../shared/sections';
 import { TECH_SCHOOL_STATS } from '../../shared/data/site-stats.data';
 import { TECH_SCHOOL_STAGES } from '../../shared/data/process.data';
-import { TECH_SCHOOL_DURATION, TECH_SCHOOL_PRICE_NGN, TECH_SCHOOL_TRACKS } from '../../shared/data/tracks.data';
+import { TECH_SCHOOL_DURATION, TECH_SCHOOL_PRICE_NGN, TECH_SCHOOL_START_LABEL, TECH_SCHOOL_TRACKS } from '../../shared/data/tracks.data';
 
 interface AudienceCard {
   title: string;
@@ -33,39 +34,26 @@ interface RequirementGroup {
   imports: [
     RouterLink,
     PlanCardComponent,
-    CohortCountdownComponent,
     AccordionComponent,
     AlumniOutcomesComponent,
     CtaBandComponent,
     SectionHeadComponent,
     StatBandComponent,
     TimelineComponent,
+    PageHeroComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <!-- Hero -->
-    <section class="section">
-      <div class="container-base grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-12 items-center">
-        <div>
-          <p class="overline mb-4">Scalefort Tech School</p>
-          <h1 class="type-display text-ink m-0">From beginner to job-ready in 12 weeks</h1>
-          <p class="type-body-l text-ink-soft mt-6 mb-8 max-w-2xl">
-            Master in-demand tech skills, complete a real-world internship, and get connected to employers, all in one structured three-stage programme.
-          </p>
-
-          <app-cohort-countdown nextCohortDate="2026-08-15T09:00:00+01:00" [spotsRemaining]="18" />
-
-          <div class="flex flex-col sm:flex-row gap-3 mt-8">
-            <a routerLink="/tech-school/apply" class="btn-primary btn-lg no-underline">Apply now</a>
-            <a [href]="brochurePath" download="Scalefort-Tech-School-Brochure.pdf" class="btn-secondary btn-lg no-underline">Download brochure</a>
-          </div>
-        </div>
-
-        <div class="overflow-hidden rounded-[2rem] border border-line bg-surface-raised p-3">
-          <img [src]="heroImage" alt="Scalefort tech school learning journey illustration" class="w-full rounded-[1.4rem] object-cover" decoding="async" />
-        </div>
-      </div>
-    </section>
+    <app-page-hero
+      eyebrow="Scalefort Tech School · 2027 cohorts"
+      title="From beginner to"
+      accentText="job-ready in 6 months."
+      lead="Learn in-demand skills with live classes, complete a real-world internship, and get connected to employers, all in one structured programme."
+      [primary]="{ label: 'Apply now', link: '/tech-school/apply' }"
+      [secondary]="{ label: 'Download brochure', href: brochurePath, download: 'Scalefort-Tech-School-Brochure.pdf' }"
+      [facts]="heroFacts"
+      [tiles]="heroTiles"
+    />
 
     <app-stat-band [stats]="stats" />
 
@@ -75,7 +63,7 @@ interface RequirementGroup {
         <app-section-head
           eyebrow="How the programme works"
           title="Three stages. One outcome: a job in tech."
-          lead="Each phase lasts 12 weeks, fully remote, with live classes and recorded lectures."
+          lead="3 months of live training, then a 3-month internship, then support to get hired. Fully remote."
         />
         <app-timeline [steps]="stages" />
       </div>
@@ -193,9 +181,9 @@ interface RequirementGroup {
     </section>
 
     <app-cta-band
-      eyebrow="Next cohort"
+      eyebrow="Next cohort starts 6 February 2027"
       title="Start your tech career this cohort."
-      body="Apply in three short steps. Our admissions team responds within 24–48 hours."
+      body="Apply with one short form. Our admissions team responds within 24–48 hours."
       [primary]="{ label: 'Apply now', link: '/tech-school/apply' }"
       bookCall="Talk to admissions"
     />
@@ -206,7 +194,14 @@ export class CoursesComponent implements OnInit {
 
   readonly brochurePath = 'assets/pdf/Scalefort Tech School 12-Week Career Program Brochure.pdf';
   readonly salaryGuidePath = 'assets/pdf/Scalefort Nigeria Tech Salary Guide 2026.pdf';
-  readonly heroImage = 'assets/images/courses/hero-learning-journey.svg';
+  readonly heroFacts: ReadonlyArray<string> = ['Starts ' + TECH_SCHOOL_START_LABEL, '3 months training + 3 months internship', '100% remote, live classes'];
+
+  readonly heroTiles: ReadonlyArray<PageHeroTile> = [
+    { label: 'Tuition', title: 'NGN 300,000, or pay in instalments', body: 'Reserve your seat from NGN 50,000.', tone: 'ink', wide: true, fragment: 'pricing' },
+    { label: 'Track 01', title: '.NET Engineering', tone: 'amber', link: '/courses/dotnet' },
+    { label: 'Track 02', title: 'Frontend Engineering', tone: 'green', link: '/courses/frontend' },
+    { label: 'Track 03 · New for 2027', title: 'Coding with AI', body: 'Build, test and ship software with AI assistants.', tone: 'rose', wide: true, link: '/courses/coding-with-ai' },
+  ];
 
   readonly stats = TECH_SCHOOL_STATS;
   readonly stages = TECH_SCHOOL_STAGES;
@@ -231,7 +226,7 @@ export class CoursesComponent implements OnInit {
     },
     {
       title: 'Format',
-      items: ['100% remote (live classes and recorded lectures)', 'Each phase lasts 12 weeks', 'Flexible timings for students and working professionals'],
+      items: ['100% remote (live classes and recorded lectures)', '3 months of training, then a 3-month internship', 'Flexible timings for students and working professionals'],
     },
     {
       title: 'Support',

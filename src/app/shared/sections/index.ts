@@ -10,3 +10,4 @@ export { TabComponent, TabsComponent } from './tabs.component';
 export { TimelineComponent } from './timeline.component';
 export { AlumniOutcomesComponent } from './alumni-outcomes.component';
 export { CaseStudyCarouselComponent } from './case-study-carousel.component';
+export { PageHeroComponent, type PageHeroAction, type PageHeroTile } from './page-hero.component';

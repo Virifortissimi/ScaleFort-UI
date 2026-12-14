@@ -24,12 +24,12 @@ export const COMPANY_PROCESS: ReadonlyArray<ProcessStep> = [
 export const TECH_SCHOOL_STAGES: ReadonlyArray<ProcessStep> = [
   {
     title: 'Learn',
-    body: '12 weeks of live classes, recorded lectures, and expert-led sessions on the core principles and technologies employers actually hire for.',
+    body: '3 months of live classes, recorded lectures, and expert-led sessions on the core principles and technologies employers actually hire for.',
     points: ['Foundational concepts', 'Live expert sessions', 'Hands-on projects'],
   },
   {
     title: 'Intern',
-    body: 'Apply your skills to live systems. Work on real projects alongside mentors and peers, and build a portfolio that shows you can deliver.',
+    body: 'A 3-month internship on live systems. Work on real projects alongside mentors and peers, and build a portfolio that shows you can deliver.',
     points: ['Industry-level projects', 'Collaborative teams', 'Portfolio development'],
   },
   {

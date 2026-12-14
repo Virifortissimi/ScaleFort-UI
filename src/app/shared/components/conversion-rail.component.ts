@@ -81,7 +81,7 @@ export class ConversionRailComponent {
     const path = this.cleanPath(this.currentUrl());
     if (path.startsWith('/tech-school')) {
       return {
-        title: 'Next cohort is filling up',
+        title: 'Next cohort starts 6 February 2027',
         body: 'Start your application now and lock your preferred track.',
         primaryHref: '/tech-school/apply',
       };

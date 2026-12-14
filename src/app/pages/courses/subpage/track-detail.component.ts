@@ -130,7 +130,7 @@ import {
         <div class="container-base max-w-3xl text-center">
           <h2 class="type-h2 text-ink m-0">Cost</h2>
           <p class="type-body-l text-ink-soft mt-4">
-            {{ price }} for the 12-week learning phase, followed by an internship phase. Pay in full, in instalments, or
+            {{ price }} for the 3-month training phase, followed by a 3-month internship. The next cohort starts on 6 February 2027. Pay in full, in instalments, or
             secure your slot with a deposit when you apply.
           </p>
           <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
@@ -157,7 +157,7 @@ import {
       <app-cta-band
         eyebrow="Ready when you are"
         [title]="'Start your ' + t.title + ' journey.'"
-        body="Apply in three short steps. Our admissions team responds within 24-48 hours."
+        body="Apply with one short form. Our admissions team responds within 24-48 hours."
         [primary]="{ label: 'Apply for this track', link: '/tech-school/apply', queryParams: { track: t.title } }"
         [secondary]="{ label: 'Compare all tracks', link: '/tech-school/courses' }"
       />

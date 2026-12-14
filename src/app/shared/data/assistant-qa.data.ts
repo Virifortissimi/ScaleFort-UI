@@ -20,7 +20,7 @@ export const ASSISTANT_QA: ReadonlyArray<AssistantQaItem> = [
   {
     question: 'How do admissions work?',
     answer:
-      'Admissions are simple: choose your preferred track, submit your application, and our team will guide you through the next steps. The current class callout on the school page shows the next cohort starts on August 15, 2026.',
+      'Admissions are simple: choose your preferred track, submit your application, and our team will guide you through the next steps. The next cohort starts on 6 February 2027 and runs for 6 months: 3 months of training, then a 3-month internship.',
     keywords: ['admission', 'admissions', 'apply', 'application', 'enrol', 'enroll', 'cohort', 'start'],
   },
   {
