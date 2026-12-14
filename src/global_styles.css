@@ -292,12 +292,12 @@
   .btn-primary {
     color: var(--ink-inverse);
     background: var(--green-500);
-    box-shadow: 0 1px 4px rgba(22, 198, 90, 0.28);
+    box-shadow: none;
   }
 
   .btn-primary:hover {
     background: var(--green-400);
-    box-shadow: 0 8px 30px rgba(22, 198, 90, 0.36);
+    box-shadow: none;
     transform: translateY(-1px);
   }
 
@@ -328,12 +328,12 @@
   .btn-notify {
     color: var(--amber-700);
     background: var(--amber-400);
-    box-shadow: 0 1px 4px rgba(245, 158, 11, 0.24);
+    box-shadow: none;
   }
 
   .btn-notify:hover {
     background: var(--amber-300);
-    box-shadow: 0 8px 28px rgba(245, 158, 11, 0.32);
+    box-shadow: none;
     transform: translateY(-1px);
   }
 
@@ -345,12 +345,12 @@
   .btn-premium {
     color: var(--ink-inverse);
     background: var(--rose-500);
-    box-shadow: 0 1px 4px rgba(244, 63, 94, 0.28);
+    box-shadow: none;
   }
 
   .btn-premium:hover {
     background: var(--rose-600);
-    box-shadow: 0 8px 30px rgba(244, 63, 94, 0.34);
+    box-shadow: none;
     transform: translateY(-1px);
   }
 
@@ -358,31 +358,31 @@
   .btn-school {
     @apply btn-primary;
     background: var(--green-500);
-    box-shadow: 0 1px 4px rgba(22, 198, 90, 0.28);
+    box-shadow: none;
   }
   .btn-school:hover {
     background: var(--green-400);
-    box-shadow: 0 8px 30px rgba(22, 198, 90, 0.36);
+    box-shadow: none;
   }
 
   .btn-it {
     @apply btn-primary;
     background: var(--amber-500);
-    box-shadow: 0 1px 4px rgba(245, 158, 11, 0.28);
+    box-shadow: none;
   }
   .btn-it:hover {
     background: var(--amber-400);
-    box-shadow: 0 8px 30px rgba(245, 158, 11, 0.36);
+    box-shadow: none;
   }
 
   .btn-corporate {
     @apply btn-primary;
     background: var(--rose-500);
-    box-shadow: 0 1px 4px rgba(244, 63, 94, 0.28);
+    box-shadow: none;
   }
   .btn-corporate:hover {
     background: var(--rose-400);
-    box-shadow: 0 8px 30px rgba(244, 63, 94, 0.36);
+    box-shadow: none;
   }
 
   .btn-it-outline,
@@ -400,7 +400,7 @@
     background: var(--amber-50);
     border-color: var(--amber-600);
     color: var(--amber-700);
-    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.1);
+    box-shadow: none;
   }
 
   .btn-corporate-outline {
@@ -411,7 +411,7 @@
     background: var(--rose-50);
     border-color: var(--rose-600);
     color: var(--rose-700);
-    box-shadow: 0 4px 12px rgba(244, 63, 94, 0.1);
+    box-shadow: none;
   }
 
   .btn-danger {
@@ -502,7 +502,7 @@
   .card-base:hover {
     transform: translateY(-6px);
     border-color: var(--border-default);
-    box-shadow: 0 20px 52px rgba(0, 0, 0, 0.09), 0 4px 12px rgba(245, 158, 11, 0.05);
+    box-shadow: 0 20px 52px rgba(0, 0, 0, 0.09);
   }
 
   .card-base:hover::after {

@@ -442,13 +442,13 @@ interface CampDetail {
     .btn-primary-camp {
       color: #ffffff;
       background: var(--green-600);
-      box-shadow: 0 10px 25px rgba(22, 198, 90, 0.25);
+      box-shadow: none;
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .btn-primary-camp:hover {
       transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(22, 198, 90, 0.35);
+      box-shadow: none;
       background: var(--green-500);
     }
 
@@ -689,7 +689,7 @@ interface CampDetail {
       padding: 2.2rem;
       background: rgba(239, 253, 245, 0.9);
       border: 1px solid rgba(22, 198, 90, 0.16);
-      box-shadow: 0 25px 65px rgba(22, 198, 90, 0.05);
+      box-shadow: none;
     }
 
     .ticket-header {
@@ -886,7 +886,7 @@ interface CampDetail {
       text-transform: uppercase;
       color: #ffffff;
       background: var(--green-600);
-      box-shadow: 0 10px 25px rgba(22, 198, 90, 0.25);
+      box-shadow: none;
       border: 1px solid rgba(255, 255, 255, 0.1);
       cursor: pointer;
       transition: all 0.3s ease;
@@ -894,7 +894,7 @@ interface CampDetail {
 
     .btn-submit-camp:hover:not(:disabled) {
       transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(22, 198, 90, 0.35);
+      box-shadow: none;
       background: var(--green-500);
     }
 

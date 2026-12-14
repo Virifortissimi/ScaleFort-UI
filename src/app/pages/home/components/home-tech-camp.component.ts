@@ -16,7 +16,7 @@ import { CAMP_START_ISO, CAMP_START_LABEL, isCampRegistrationOpen } from '../../
       <div class="container-base">
         <article
           appAnimateOnScroll
-          class="tech-camp-card grid grid-cols-1 lg:grid-cols-[1fr_0.7fr] gap-8 items-center rounded-[28px] border border-green-100 bg-green-50 p-5 sm:p-7 lg:p-9 shadow-[0_24px_70px_rgba(10,42,23,0.08)]"
+          class="tech-camp-card grid grid-cols-1 lg:grid-cols-[1fr_0.7fr] gap-8 items-center rounded-[28px] border border-green-100 bg-green-50 p-5 sm:p-7 lg:p-9 shadow-[0_24px_70px_rgba(10,10,10,0.06)]"
         >
           <div>
             <p class="overline mb-3">Maiden Edition Starts {{ startLabel }}</p>

@@ -451,7 +451,7 @@ export class AlumniComponent {
   viewToggleClass(active: boolean): string {
     const base = 'px-4 py-2 rounded-pill text-xs font-bold uppercase tracking-widest transition-all duration-300 border';
     return active
-      ? `${base} bg-green-500 text-white border-green-500 shadow-[0_10px_24px_rgba(22,198,90,0.22)]`
+      ? `${base} bg-green-500 text-white border-green-500`
       : `${base} bg-bg-white text-text-muted border-border-base hover:border-border-strong hover:text-text-primary`;
   }
 

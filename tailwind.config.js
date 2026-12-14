@@ -55,7 +55,7 @@ module.exports = {
         card: '22px',
       },
       boxShadow: {
-        'card-hover': '0 20px 52px rgba(0,0,0,0.09), 0 4px 12px rgba(245,158,11,0.05)',
+        'card-hover': '0 20px 52px rgba(0,0,0,0.09)',
         whatsapp: '0 4px 16px rgba(0,0,0,0.12)',
         nav: '0 1px 0 rgba(0,0,0,0.04)',
         'card-soft': '0 1px 2px rgba(0,0,0,0.03)',
