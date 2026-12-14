@@ -31,10 +31,6 @@ export class RegisterComponent {
       validators: [Validators.required, Validators.email],
       updateOn: 'blur',
     }),
-    phone: this.fb.nonNullable.control('', {
-      validators: [Validators.required, Validators.pattern(/^(\+234|0)[789]\d{9}$/)],
-      updateOn: 'blur',
-    }),
     password: this.fb.nonNullable.control('', {
       validators: [
         Validators.required,
@@ -49,7 +45,7 @@ export class RegisterComponent {
     }),
   });
 
-  isInvalid(field: 'name' | 'email' | 'phone' | 'password' | 'confirmPassword'): boolean {
+  isInvalid(field: 'name' | 'email' | 'password' | 'confirmPassword'): boolean {
     const control = this.form.controls[field];
     return control.invalid && control.touched;
   }
@@ -81,7 +77,6 @@ export class RegisterComponent {
       .register({
         name: this.form.controls.name.value,
         email: this.form.controls.email.value,
-        phone: this.form.controls.phone.value,
         password: this.form.controls.password.value,
         confirmPassword: this.form.controls.confirmPassword.value,
       })

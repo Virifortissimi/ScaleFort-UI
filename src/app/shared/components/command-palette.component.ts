@@ -109,23 +109,23 @@ export class CommandPaletteComponent {
     {
       id: 'course-frontend',
       group: 'Course',
-      title: 'Frontend Development Preview',
+      title: 'Frontend Engineering Preview',
       subtitle: 'See lesson preview and requirements',
       href: '/tech-school/preview/frontend-development',
     },
     {
       id: 'course-backend-net',
       group: 'Course',
-      title: 'Backend Development (.NET) Preview',
+      title: '.NET Engineering Preview',
       subtitle: 'API-first backend engineering track',
       href: '/tech-school/preview/backend-development-net',
     },
     {
-      id: 'course-cloud',
+      id: 'course-ai',
       group: 'Course',
-      title: 'Cloud Computing Preview',
-      subtitle: 'Infrastructure, deployment, and reliability',
-      href: '/tech-school/preview/cloud-computing',
+      title: 'Coding with AI Preview',
+      subtitle: 'Build and ship software with AI assistants',
+      href: '/tech-school/preview/coding-with-ai',
     },
     {
       id: 'faq-main',
@@ -219,6 +219,9 @@ export class CommandPaletteComponent {
   }
 
   close(): void {
+    if (!this.open()) {
+      return;
+    }
     this.open.set(false);
     this.query.set('');
     this.previousFocus?.focus();
@@ -234,9 +237,8 @@ export class CommandPaletteComponent {
     this.open.set(true);
     this.query.set('');
 
-    queueMicrotask(() => {
-      this.searchInput?.nativeElement.focus();
-    });
+    // After the dialog renders (a microtask ran before change detection, so focus was lost).
+    setTimeout(() => this.searchInput?.nativeElement.focus());
   }
 
   private isTextInput(target: HTMLElement | null): boolean {
@@ -245,7 +247,7 @@ export class CommandPaletteComponent {
     }
 
     const tagName = target.tagName.toLowerCase();
-    return tagName === 'input' || tagName === 'textarea' || target.isContentEditable;
+    return tagName === 'input' || tagName === 'textarea' || tagName === 'select' || target.isContentEditable;
   }
 
   private trapFocus(event: KeyboardEvent): void {

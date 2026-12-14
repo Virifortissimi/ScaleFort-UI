@@ -14,7 +14,7 @@ export class EventsService {
   private readonly http = inject(HttpClient);
 
   listUpcoming(): Observable<EventItem[]> {
-    return this.http.get<EventApiResponse>(`${environment.apiBaseUrl}/events`).pipe(
+    return this.http.get<EventApiResponse>(`${environment.apiBaseUrl}/api/events`).pipe(
       map((response) => response.data ?? []),
       catchError(() => of([]))
     );

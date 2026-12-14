@@ -1,4 +1,8 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ApiService } from '../../core/services/api.service';
+import { ToastService } from '../../core/services/toast.service';
+import { apiErrorMessage } from '../../shared/utils/api-error';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { BLOG_POSTS } from '../../shared/data/blog-posts.data';
@@ -10,7 +14,7 @@ import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scr
 @Component({
   selector: 'app-blog',
   standalone: true,
-  imports: [RouterLink, DatePipe, ParticleFieldComponent, MagneticDirective, AnimateOnScrollDirective],
+  imports: [RouterLink, DatePipe, ReactiveFormsModule, ParticleFieldComponent, MagneticDirective, AnimateOnScrollDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <!-- Hero Section -->
@@ -97,12 +101,6 @@ import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scr
             <p class="overline text-amber-600 mb-2">Technical Tracks</p>
             <h2 class="type-h2 text-text-primary">Recent Articles</h2>
           </div>
-          <div class="hidden md:flex gap-2">
-            <!-- Filter chips placeholder -->
-            <button class="px-4 py-2 rounded-pill bg-bg-white border border-border-strong text-xs font-semibold text-text-primary">All posts</button>
-            <button class="px-4 py-2 rounded-pill bg-transparent border border-border-base text-xs font-semibold text-text-muted hover:bg-bg-white">Engineering</button>
-            <button class="px-4 py-2 rounded-pill bg-transparent border border-border-base text-xs font-semibold text-text-muted hover:bg-bg-white">Design</button>
-          </div>
         </div>
 
         @if (loading()) {
@@ -172,28 +170,81 @@ import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scr
             <p class="type-body text-white/70 max-w-2xl mx-auto mb-10">
               Get practical resources that help you choose the right track and make better career decisions delivered directly to your inbox.
             </p>
-            <div class="flex flex-col sm:flex-row justify-center gap-4">
-              <input type="email" placeholder="Enter your email" class="px-6 py-3 rounded-pill bg-white/5 border border-white/10 text-white focus:outline-none focus:border-green-500 w-full sm:w-80" />
-              <button appMagnetic class="btn-green no-underline">Subscribe Now</button>
-            </div>
+            @if (subscribed()) {
+              <p class="text-green-400 font-semibold m-0" role="status">Thanks for subscribing. Look out for our next update.</p>
+            } @else {
+              <form [formGroup]="newsletterForm" (ngSubmit)="subscribe()" class="flex flex-col sm:flex-row justify-center gap-4" novalidate>
+                <label for="blog-newsletter-email" class="sr-only">Newsletter email</label>
+                <input
+                  id="blog-newsletter-email"
+                  type="email"
+                  autocomplete="email"
+                  formControlName="email"
+                  placeholder="Enter your email"
+                  [attr.aria-invalid]="emailInvalid()"
+                  class="px-6 py-3 rounded-pill bg-white/5 border border-white/10 text-white focus:outline-none focus:border-green-500 w-full sm:w-80"
+                />
+                <button type="submit" appMagnetic class="btn-green no-underline" [disabled]="submitting()">
+                  {{ submitting() ? 'Subscribing...' : 'Subscribe Now' }}
+                </button>
+              </form>
+              @if (emailInvalid()) {
+                <p class="text-sm text-rose-300 mt-3 mb-0" role="alert">Please enter a valid email address.</p>
+              }
+            }
           </div>
         </div>
       </div>
     </section>
   `,
 })
-export class BlogComponent implements OnInit {
-  readonly loading = signal(true);
-  readonly posts = signal<ReadonlyArray<BlogPost>>([]);
+export class BlogComponent {
+  private readonly api = inject(ApiService);
+  private readonly toast = inject(ToastService);
+  private readonly fb = inject(FormBuilder);
+
+  // Posts are bundled with the app, so there is nothing to wait for.
+  readonly loading = signal(false);
+  readonly posts = signal<ReadonlyArray<BlogPost>>(BLOG_POSTS);
+  readonly submitting = signal(false);
+  readonly subscribed = signal(false);
+  readonly newsletterForm = this.fb.nonNullable.group({
+    email: this.fb.nonNullable.control('', { validators: [Validators.required, Validators.email] }),
+  });
   readonly featuredPost = computed(() => this.posts()[0] ?? null);
   readonly secondaryPosts = computed(() => this.posts().slice(1));
   readonly fallbackCoverBase = 'assets/images/blog/blog-fallback';
 
-  ngOnInit(): void {
-    setTimeout(() => {
-      this.posts.set(BLOG_POSTS);
-      this.loading.set(false);
-    }, 450);
+  emailInvalid(): boolean {
+    const control = this.newsletterForm.controls.email;
+    return control.invalid && control.touched;
+  }
+
+  subscribe(): void {
+    if (this.submitting()) {
+      return;
+    }
+    if (this.newsletterForm.invalid) {
+      this.newsletterForm.markAllAsTouched();
+      return;
+    }
+    this.submitting.set(true);
+    this.api.submitNewsletter({ email: this.newsletterForm.controls.email.value.trim() }).subscribe({
+      next: (response) => {
+        this.submitting.set(false);
+        if (response?.success === false) {
+          this.toast.error(response.message?.trim() || 'Unable to subscribe right now.');
+          return;
+        }
+        this.subscribed.set(true);
+        this.newsletterForm.reset({ email: '' });
+        this.toast.success('Subscribed successfully.');
+      },
+      error: (error: unknown) => {
+        this.submitting.set(false);
+        this.toast.error(apiErrorMessage(error, 'Unable to subscribe right now.'));
+      },
+    });
   }
 
   coverSrcset(post: BlogPost, extension: 'avif' | 'webp'): string | null {

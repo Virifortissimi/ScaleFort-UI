@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scroll.directive';
 import { CardShimmerDirective } from '../../shared/directives/card-shimmer.directive';
 
@@ -36,7 +37,7 @@ interface VoucherTestimonial {
 @Component({
   selector: 'app-vouchers',
   standalone: true,
-  imports: [CommonModule, AnimateOnScrollDirective, CardShimmerDirective],
+  imports: [CommonModule, RouterLink, AnimateOnScrollDirective, CardShimmerDirective],
   templateUrl: './vouchers.component.html',
   styleUrls: ['./vouchers.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

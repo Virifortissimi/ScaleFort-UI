@@ -10,6 +10,7 @@ import { ReferralService } from './core/services/referral.service';
 import { ThemeService } from './core/services/theme.service';
 import { AuthService } from './core/services/auth.service';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { AppUpdateService } from './core/services/app-update.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -51,6 +52,12 @@ export const appConfig: ApplicationConfig = {
       provide: APP_INITIALIZER,
       useFactory: (auth: AuthService) => () => auth.init(),
       deps: [AuthService],
+      multi: true,
+    },
+    {
+      provide: APP_INITIALIZER,
+      useFactory: (updates: AppUpdateService) => () => updates.init(),
+      deps: [AppUpdateService],
       multi: true,
     },
     provideServiceWorker('ngsw-worker.js', {

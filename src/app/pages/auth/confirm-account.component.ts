@@ -55,6 +55,12 @@ export class ConfirmAccountComponent {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (response) => {
+          if (response.success === false) {
+            const failure = response.message?.trim() || this.extractErrorMessage(null);
+            this.message.set(failure);
+            this.toast.error(failure);
+            return;
+          }
           const message = response.message ?? 'Your account has been confirmed. You can now sign in.';
           this.message.set(message);
           this.toast.success(message);

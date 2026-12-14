@@ -8,7 +8,7 @@ export const ASSISTANT_QA: ReadonlyArray<AssistantQaItem> = [
   {
     question: 'What tracks can I study?',
     answer:
-      'Our tech school currently includes Frontend Development, Backend Development with .NET, Backend Development with Python/Django, Cloud Computing, Data Analysis, UI/UX Design, and Cybersecurity.',
+      'Our tech school offers three tracks: .NET Engineering, Frontend Engineering, and Coding with AI.',
     keywords: ['track', 'tracks', 'course', 'courses', 'study', 'learn', 'program', 'programs'],
   },
   {

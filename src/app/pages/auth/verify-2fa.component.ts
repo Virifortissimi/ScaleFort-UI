@@ -45,7 +45,7 @@ import { ToastService } from '../../core/services/toast.service';
             <p class="form-feedback form-feedback-error" role="alert">{{ error() }}</p>
           }
 
-          <button type="submit" class="btn-primary w-full" [disabled]="form.invalid || loading() || !!linkError()">
+          <button type="submit" class="btn-primary w-full" [disabled]="loading() || !!linkError()">
             {{ loading() ? 'Verifying...' : 'Verify and sign in' }}
           </button>
 
@@ -81,8 +81,8 @@ export class VerifyTwoFactorComponent implements OnDestroy {
 
   readonly form = this.fb.nonNullable.group({
     code: this.fb.nonNullable.control('', {
-      validators: [Validators.required, Validators.minLength(4)],
-      updateOn: 'blur',
+      validators: [Validators.required, Validators.pattern(/^\d{4,8}$/)],
+      updateOn: 'change',
     }),
   });
 
@@ -149,7 +149,7 @@ export class VerifyTwoFactorComponent implements OnDestroy {
 
           this.toast.success('Signed in successfully.');
           const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-          void this.router.navigateByUrl(returnUrl && returnUrl.startsWith('/') ? returnUrl : '/affiliate');
+          void this.router.navigateByUrl(returnUrl && /^\/(?![/\\])/.test(returnUrl) ? returnUrl : '/affiliate');
         },
         error: (error: unknown) => {
           const message = this.extractErrorMessage(error);

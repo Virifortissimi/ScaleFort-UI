@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Scalefort – Nigeria Tech Salary Guide 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --ink: #0A0A0A; --body: #3D3D3D; --muted: #6B6B6B; --line: #E6E6E6; --grid: #EEEEEE; --subtle: #F6F6F4;
+    --green: #16C65A; --green-dark: #0E8A3E; --green-50: #EFFDF5;
+    --l1: #52D385; --l2: #169E48; --l3: #0A6A32;
+    --display: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { font-family: 'DM Sans', sans-serif; color: var(--body); font-size: 10.5pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; position: relative; overflow: hidden; padding: 20mm 18mm 22mm; page-break-after: always; display: flex; flex-direction: column; }
+  .page:last-child { page-break-after: auto; }
+  h1, h2, h3 { font-family: var(--display); color: var(--ink); letter-spacing: -0.025em; line-height: 1.04; }
+  h2 { font-size: 29pt; font-weight: 800; margin-bottom: 4mm; }
+  h3 { font-size: 12.5pt; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+  .eyebrow { font-family: 'Geist Mono', monospace; font-size: 8pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green-dark); margin-bottom: 4mm; display: flex; align-items: center; gap: 2.5mm; }
+  .eyebrow::before { content: ''; width: 6mm; height: 1.5px; background: currentColor; }
+  .lead { font-size: 11.5pt; max-width: 150mm; }
+  .foot { position: absolute; left: 18mm; right: 18mm; bottom: 10mm; display: flex; justify-content: space-between; font-size: 8pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 3mm; }
+  .foot b { color: var(--ink); font-weight: 600; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Cover */
+  .cover { background: var(--ink); color: #fff; padding: 18mm; }
+  .cover .glow { position: absolute; width: 180mm; height: 180mm; right: -60mm; top: -55mm; border-radius: 50%; background: radial-gradient(circle, rgba(22,198,90,0.3), rgba(22,198,90,0) 65%); }
+  .cover > * { position: relative; }
+  .cover .logo { height: 15mm; align-self: flex-start; }
+  .cover .tag { margin-top: 26mm; font-family: 'Geist Mono', monospace; font-size: 8.5pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--green); }
+  .cover h1 { color: #fff; font-size: 58pt; font-weight: 800; margin-top: 5mm; letter-spacing: -0.045em; line-height: 0.93; }
+  .cover h1 em { font-style: normal; color: var(--green); }
+  .cover .sub { margin-top: 8mm; font-size: 13pt; color: rgba(255,255,255,0.72); max-width: 140mm; }
+  /* decorative salary bars on the cover */
+  .cover .bars { margin-top: 12mm; display: grid; gap: 2.6mm; }
+  .cover .bars div { height: 3.2mm; border-radius: 2mm; background: linear-gradient(90deg, rgba(22,198,90,0.15), rgba(22,198,90,0.9)); }
+  .cover .stats { margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(255,255,255,0.16); }
+  .cover .stats div { padding: 6mm 4mm 0 0; }
+  .cover .stats b { display: block; font-family: var(--display); font-size: 25pt; font-weight: 800; color: #fff; letter-spacing: -0.04em; line-height: 1; }
+  .cover .stats span { font-size: 8.5pt; color: rgba(255,255,255,0.62); display: block; margin-top: 2mm; }
+
+  /* Context / levels */
+  .howto { margin-top: 6mm; background: var(--green-50); border-radius: 5mm; padding: 5mm 6mm; display: grid; grid-template-columns: 40mm 1fr; gap: 6mm; }
+  .howto ul { list-style: none; display: grid; gap: 2mm; font-size: 9.6pt; color: var(--ink); }
+  .howto li { position: relative; padding-left: 5mm; }
+  .howto li::before { content: '→'; position: absolute; left: 0; color: var(--green-dark); font-weight: 700; }
+  .levels { margin-top: 5mm; display: grid; gap: 3mm; }
+  .lvl { display: grid; grid-template-columns: 34mm 1fr 62mm; gap: 6mm; border: 1px solid var(--line); border-radius: 5mm; padding: 4mm 5.5mm; align-items: start; }
+  .lvl .sw { width: 7mm; height: 2mm; border-radius: 1mm; margin-bottom: 3mm; }
+  .lvl .yrs { font-family: 'Geist Mono', monospace; font-size: 8pt; color: var(--muted); margin-top: 1mm; letter-spacing: 0.06em; }
+  .lvl p { font-size: 9.5pt; }
+  .lvl ul { list-style: none; display: grid; gap: 0.8mm; font-size: 9pt; color: var(--ink); }
+  .lvl li { display: grid; grid-template-columns: 4mm 1fr; }
+  .lvl li::before { content: '›'; color: var(--green-dark); font-weight: 700; }
+  .lvl .sig { font-family: 'Geist Mono', monospace; font-size: 7.5pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 1.5mm; }
+
+  /* Chart */
+  .legend { display: flex; gap: 6mm; font-size: 9pt; color: var(--ink); margin-top: 6mm; }
+  .legend span { display: inline-flex; align-items: center; gap: 2mm; }
+  .legend i { width: 5mm; height: 2.6mm; border-radius: 1.3mm; display: inline-block; }
+  .chart { margin-top: 5mm; position: relative; }
+  .axis { display: grid; grid-template-columns: 46mm 1fr; }
+  .plot { position: relative; }
+  .gridlines { position: absolute; inset: 0 0 0 46mm; pointer-events: none; }
+  .gridlines div { position: absolute; top: 0; bottom: 7mm; width: 1px; background: var(--grid); }
+  .gridlines span { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 7.5pt; color: var(--muted); white-space: nowrap; }
+  .row { display: grid; grid-template-columns: 46mm 1fr; align-items: center; padding: 3.8mm 0; border-bottom: 1px solid var(--line); position: relative; }
+  .row:last-of-type { border-bottom: 0; }
+  .row .name { font-size: 10pt; font-weight: 600; color: var(--ink); line-height: 1.2; padding-right: 3mm; }
+  .row .name small { display: inline-block; margin-top: 1mm; font-size: 7pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--green-dark); background: var(--green-50); padding: 0.3mm 1.8mm; border-radius: 100px; }
+  .bars { position: relative; height: 15mm; }
+  .bar { position: absolute; height: 4mm; border-radius: 2mm; }
+  .bar.e { top: 0.5mm; } .bar.m { top: 5.5mm; } .bar.s { top: 10.5mm; }
+  .cap { position: absolute; top: 10.2mm; font-size: 7.5pt; font-weight: 600; color: var(--ink); white-space: nowrap; padding-left: 1.5mm; }
+  .chart-note { margin-top: 5mm; font-size: 8.5pt; color: var(--muted); }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; margin-top: 5mm; font-size: 9.2pt; }
+  th { text-align: left; font-family: 'Geist Mono', monospace; font-size: 7.5pt; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: #fff; background: var(--ink); padding: 3.2mm 4mm; }
+  th:first-child { border-radius: 3mm 0 0 3mm; } th:last-child { border-radius: 0 3mm 3mm 0; }
+  th i { display: inline-block; width: 3.5mm; height: 2mm; border-radius: 1mm; margin-right: 1.5mm; vertical-align: middle; }
+  td { padding: 2.8mm 4mm; white-space: nowrap; border-bottom: 1px solid var(--line); color: var(--ink); }
+  td:first-child { font-weight: 600; }
+  tr.ours td { background: var(--green-50); }
+  td small { display: block; font-size: 7.5pt; color: var(--green-dark); font-weight: 600; }
+  .tnote { font-size: 8.3pt; color: var(--muted); margin-top: 2.5mm; }
+  .insights { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; }
+  .ins { background: var(--subtle); border-radius: 4mm; padding: 4.5mm 5mm; }
+  .ins b { display: block; font-family: var(--display); font-size: 11pt; color: var(--ink); letter-spacing: -0.01em; margin-bottom: 1mm; }
+  .ins p { font-size: 9pt; }
+  .ins.wide { grid-column: span 2; }
+
+  /* Tips */
+  .tips { margin-top: 7mm; display: grid; gap: 0; }
+  .tip { display: grid; grid-template-columns: 20mm 1fr 52mm; gap: 6mm; padding: 6mm 0; border-top: 1px solid var(--line); align-items: start; }
+  .tip:last-child { border-bottom: 1px solid var(--line); }
+  .tip .n { font-family: var(--display); font-size: 30pt; font-weight: 800; color: var(--green); letter-spacing: -0.04em; line-height: 0.9; }
+  .tip p { font-size: 9.8pt; margin-top: 1.5mm; }
+  .tip .do { background: var(--green-50); border-radius: 3.5mm; padding: 3mm 4mm; font-size: 8.8pt; color: var(--ink); }
+  .tip .do span { display: block; font-family: 'Geist Mono', monospace; font-size: 7pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green-dark); margin-bottom: 0.8mm; }
+
+  /* Back */
+  .back { background: var(--ink); color: rgba(255,255,255,0.72); }
+  .back .glow { position: absolute; width: 190mm; height: 190mm; left: -70mm; bottom: -80mm; border-radius: 50%; background: radial-gradient(circle, rgba(22,198,90,0.26), rgba(22,198,90,0) 65%); }
+  .back > * { position: relative; }
+  .back .eyebrow { color: var(--green); }
+  .back h2 { color: #fff; font-size: 44pt; letter-spacing: -0.04em; line-height: 0.98; margin-top: 24mm; }
+  .back h2 em { font-style: normal; color: var(--green); }
+  .back .lead { color: rgba(255,255,255,0.72); margin-top: 6mm; }
+  .tracks { margin-top: 10mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .tracks div { border: 1px solid rgba(255,255,255,0.14); border-radius: 5mm; padding: 5mm; background: rgba(255,255,255,0.04); }
+  .tracks b { display: block; font-family: var(--display); color: #fff; font-size: 13.5pt; letter-spacing: -0.015em; line-height: 1.15; }
+  .tracks i { display: block; width: 10mm; height: 1.2mm; border-radius: 1mm; margin: 3mm 0; }
+  .tracks span { font-size: 8.8pt; }
+  .incl { margin-top: 7mm; display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 8mm; font-size: 9.5pt; color: #fff; list-style: none; }
+  .incl li { display: grid; grid-template-columns: 5mm 1fr; }
+  .incl li::before { content: '✓'; color: var(--green); font-weight: 700; }
+  .contact { margin-top: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 5mm 8mm; padding: 7mm; border-radius: 6mm; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); }
+  .contact .l { font-family: 'Geist Mono', monospace; font-size: 7.5pt; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+  .contact .v { color: #fff; font-size: 11pt; font-weight: 500; margin-top: 1mm; }
+  .contact a { color: #fff; text-decoration: none; }
+  .back .bottom { margin-top: 6mm; display: flex; justify-content: space-between; align-items: center; font-size: 7.8pt; color: rgba(255,255,255,0.5); gap: 8mm; }
+  .back .bottom img { height: 11mm; }
+</style>
+</head>
+<body>
+
+<!-- 1. COVER -->
+<section class="page cover">
+  <div class="glow"></div>
+  <img class="logo" src="logo-dark.png" alt="Scalefort" />
+  <p class="tag">Free resource · Lagos & Abuja benchmark</p>
+  <h1>Nigeria Tech<br />Salary Guide<br /><em>2026</em></h1>
+  <p class="sub">Monthly salary ranges for seven in-demand tech roles, from entry level to senior, for students, professionals and career switchers in Nigeria.</p>
+  <div class="bars" aria-hidden="true">
+    <div style="width:38%"></div><div style="width:62%"></div><div style="width:84%"></div>
+  </div>
+  <div class="stats">
+    <div><b>₦1.4M</b><span>Top of the senior range (.NET and Cloud)</span></div>
+    <div><b>30–40%</b><span>Premium for certified cybersecurity pros</span></div>
+    <div><b>7</b><span>Roles benchmarked</span></div>
+    <div><b>3</b><span>Experience levels</span></div>
+  </div>
+</section>
+
+<!-- 2. CONTEXT + LEVELS -->
+<section class="page">
+  <p class="eyebrow">Before you read</p>
+  <h2>Stop negotiating blind.</h2>
+  <p class="lead">Nigeria's tech job market grew fast in 2025, and salaries followed. Yet most professionals still accept offers without knowing what their peers earn. This guide gives you the numbers.</p>
+
+  <div class="howto">
+    <h3>How to read this guide</h3>
+    <ul>
+      <li>All figures are <b>monthly</b>, in Nigerian Naira (₦).</li>
+      <li>Ranges reflect roles based in <b>Lagos and Abuja</b>, the two main tech hubs.</li>
+      <li>Figures are <b>base salary only</b>, excluding bonuses, equity and benefits.</li>
+      <li>Remote roles with international clients may pay well above these ranges.</li>
+    </ul>
+  </div>
+
+  <p class="eyebrow" style="margin-top:7mm;margin-bottom:0">What each level really means</p>
+  <div class="levels">
+    <div class="lvl">
+      <div><div class="sw" style="background:var(--l1)"></div><h3>Entry level</h3><p class="yrs">0 – 1 YEAR</p></div>
+      <p>Fresh graduates and bootcamp completers who can build real features independently. Your portfolio matters more than your years.</p>
+      <div><p class="sig">Key signals</p><ul><li>Active GitHub with projects</li><li>Internship experience</li><li>A completed, shipped project</li><li>Explains technical decisions</li></ul></div>
+    </div>
+    <div class="lvl">
+      <div><div class="sw" style="background:var(--l2)"></div><h3>Mid-level</h3><p class="yrs">2 – 4 YEARS</p></div>
+      <p>Owns features end to end and mentors juniors. Cloud or specialist knowledge starts to separate the top earners.</p>
+      <div><p class="sig">Key signals</p><ul><li>Shipped production code</li><li>Code review experience</li><li>System design basics</li><li>Pursuing certifications</li></ul></div>
+    </div>
+    <div class="lvl">
+      <div><div class="sw" style="background:var(--l3)"></div><h3>Senior</h3><p class="yrs">5+ YEARS</p></div>
+      <p>Architects systems and influences direction. Certifications and leadership define this tier, and remote roles open up.</p>
+      <div><p class="sig">Key signals</p><ul><li>Designed full systems</li><li>Leads technical teams</li><li>Complex delivery record</li><li>Industry certifications</li></ul></div>
+    </div>
+  </div>
+  <div class="foot"><span><b>Scalefort</b> Nigeria Tech Salary Guide 2026</span><span>02</span></div>
+</section>
+
+<!-- 3. CHART -->
+<section class="page">
+  <p class="eyebrow">The numbers at a glance</p>
+  <h2>Monthly salary ranges<br />by role and level.</h2>
+  <p class="lead">Each bar runs from the bottom to the top of the typical monthly range. Ranges widen at senior level, where specialisation, certification and leadership create big gaps.</p>
+  <div class="legend">
+    <span><i style="background:var(--l1)"></i>Entry (0–1 yr)</span>
+    <span><i style="background:var(--l2)"></i>Mid (2–4 yrs)</span>
+    <span><i style="background:var(--l3)"></i>Senior (5+ yrs)</span>
+  </div>
+  <div class="chart" id="chart"></div>
+  <p class="chart-note">₦ per month, base salary. Labels show the top of the senior range. Exact figures for every level are in the table on the next page.</p>
+  <div class="foot"><span><b>Scalefort</b> Nigeria Tech Salary Guide 2026</span><span>03</span></div>
+</section>
+
+<!-- 4. TABLE + INSIGHTS -->
+<section class="page">
+  <p class="eyebrow">Full data</p>
+  <h2>Every range, in full.</h2>
+  <table id="table">
+    <thead><tr><th>Role</th><th><i style="background:var(--l1)"></i>Entry · 0–1 yr</th><th><i style="background:var(--l2)"></i>Mid · 2–4 yrs</th><th><i style="background:var(--l3)"></i>Senior · 5+ yrs</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="tnote">Monthly, Nigerian Naira, base salary only. Lagos/Abuja benchmark. Highlighted rows are taught in the Scalefort Tech School.</p>
+
+  <p class="eyebrow" style="margin-top:auto">What the data says</p>
+  <div class="insights">
+    <div class="ins"><b>Highest ceiling</b><p>.NET backend and Cloud Computing both reach ₦1.4M a month at senior level.</p></div>
+    <div class="ins"><b>Certification premium</b><p>Certified cybersecurity professionals earn 30–40% above the base ranges.</p></div>
+    <div class="ins"><b>Frontend ≈ Python backend</b><p>Frontend and Python backend pay stay close to each other at every level.</p></div>
+    <div class="ins"><b>Data is a growth story</b><p>Data Analysis grows strongly from mid to senior as companies invest in analytics.</p></div>
+    <div class="ins wide"><b>UI/UX starts lowest, but scales</b><p>UI/UX has the lowest starting range, but pay climbs with portfolio quality and a strong client network.</p></div>
+  </div>
+  <div class="foot"><span><b>Scalefort</b> Nigeria Tech Salary Guide 2026</span><span>04</span></div>
+</section>
+
+<!-- 5. TIPS -->
+<section class="page">
+  <p class="eyebrow">Career tips</p>
+  <h2>Five ways to earn more<br />in Nigerian tech.</h2>
+  <p class="lead">The moves that separate top earners from average earners in the Lagos market.</p>
+  <div class="tips">
+    <div class="tip"><span class="n">01</span><div><h3>Get certified</h3><p>AWS, Azure and Google Cloud certifications can add ₦100k–₦300k to your annual salary.</p></div><div class="do"><span>Try</span>AWS Cloud Practitioner → Solutions Architect</div></div>
+    <div class="tip"><span class="n">02</span><div><h3>Build in public</h3><p>An active GitHub matters more than a degree. Make it easy for recruiters to see your code.</p></div><div class="do"><span>Target</span>3 completed, documented projects</div></div>
+    <div class="tip"><span class="n">03</span><div><h3>Negotiate with data</h3><p>Most candidates accept the first offer. Don't. Use the ranges in this guide to anchor the conversation.</p></div><div class="do"><span>Say</span>"Based on current market rates for this level…"</div></div>
+    <div class="tip"><span class="n">04</span><div><h3>Specialise early</h3><p>Hybrid skill sets, such as Python plus data engineering, earn 25–40% above average.</p></div><div class="do"><span>Try</span>Pair your core stack with cloud, data or AI</div></div>
+    <div class="tip"><span class="n">05</span><div><h3>Target fintech</h3><p>Nigerian fintechs such as Paystack, Flutterwave, Moniepoint, PiggyVest and Kuda often pay at the top of these ranges, sometimes with equity.</p></div><div class="do"><span>Tip</span>Fintechs hire heavily for .NET, backend and frontend roles</div></div>
+  </div>
+  <div class="foot"><span><b>Scalefort</b> Nigeria Tech Salary Guide 2026</span><span>05</span></div>
+</section>
+
+<!-- 6. BACK -->
+<section class="page back">
+  <div class="glow"></div>
+  <p class="eyebrow">Your next move</p>
+  <h2 style="margin-top:6mm">Ready to earn at the<br /><em>top of these ranges?</em></h2>
+  <p class="lead">The Scalefort Tech School takes you from beginner to job-ready in 12 weeks, with live classes, a real-world internship and recruitment support.</p>
+  <div class="tracks">
+    <div><b>.NET Engineering</b><i style="background:#F59E0B"></i><span>C#, ASP.NET Core, SQL and Azure</span></div>
+    <div><b>Frontend Engineering</b><i style="background:#16C65A"></i><span>JavaScript, TypeScript, React</span></div>
+    <div><b>Coding with AI</b><i style="background:#F43F5E"></i><span>AI assistants, LLM APIs, testing</span></div>
+  </div>
+  <ul class="incl">
+    <li>12 weeks of expert-led, live instruction</li>
+    <li>Real-world internship included</li>
+    <li>CV building and mock interviews</li>
+    <li>Introductions to hiring teams</li>
+  </ul>
+  <div class="contact">
+    <div><p class="l">Apply online</p><p class="v"><a href="https://scalefort.org/tech-school/apply">scalefort.org/tech-school/apply</a></p></div>
+    <div><p class="l">Email</p><p class="v"><a href="mailto:support@scalefort.org">support@scalefort.org</a></p></div>
+    <div><p class="l">Phone / WhatsApp</p><p class="v"><a href="https://wa.me/2348158406306">+234 815 840 6306</a></p></div>
+    <div><p class="l">Office</p><p class="v">Road 4, Lekki Atlantic Gardens Estate, Ajah, Lagos</p></div>
+  </div>
+  <div class="bottom">
+    <img src="logo-dark.png" alt="Scalefort" />
+    <span>Salary figures are estimates based on market research and vary by employer, sector and location. © 2026 Scalefort.</span>
+  </div>
+</section>
+
+<script>
+  // Monthly ranges in ₦ thousands: [entryMin, entryMax, midMin, midMax, seniorMin, seniorMax]
+  const DATA = [
+    { role: 'Backend (.NET)', ours: '.NET track', r: [200, 320, 400, 600, 650, 1400] },
+    { role: 'Cloud Computing', r: [250, 400, 500, 750, 800, 1400] },
+    { role: 'Cybersecurity', r: [220, 380, 450, 680, 750, 1300] },
+    { role: 'Backend (Python/Django)', r: [180, 300, 380, 580, 600, 1000] },
+    { role: 'Frontend Development', ours: 'Frontend track', r: [180, 280, 350, 500, 550, 900] },
+    { role: 'Data Analysis', r: [150, 250, 300, 480, 500, 850] },
+    { role: 'UI/UX Design', r: [150, 250, 280, 420, 450, 750] },
+  ];
+  const MAX = 1500;
+  const pct = (v) => (v / MAX) * 100 + '%';
+  const fmtK = (v) => (v >= 1000 ? '₦' + String(+(v / 1000).toFixed(2)) + 'M' : '₦' + v + 'k');
+  const fmtN = (v) => '₦' + (v * 1000).toLocaleString('en-NG');
+
+  const chart = document.getElementById('chart');
+  let html = '<div class="gridlines">';
+  for (let v = 0; v <= MAX; v += 250) html += `<div style="left:${pct(v)}"><span>${v === 0 ? '₦0' : fmtK(v)}</span></div>`;
+  html += '</div>';
+  for (const d of DATA) {
+    const [a, b, c, e, f, g] = d.r;
+    html += `<div class="row"><div class="name">${d.role}${d.ours ? `<br><small>${d.ours}</small>` : ''}</div><div class="bars">
+      <div class="bar e" style="left:${pct(a)};width:calc(${pct(b - a)} - 0px);background:var(--l1)"></div>
+      <div class="bar m" style="left:${pct(c)};width:${pct(e - c)};background:var(--l2)"></div>
+      <div class="bar s" style="left:${pct(f)};width:${pct(g - f)};background:var(--l3)"></div>
+      <span class="cap num" style="left:${pct(g)}">${fmtK(g)}</span></div></div>`;
+  }
+  html += '<div style="height:9mm"></div>';
+  chart.innerHTML = html;
+
+  const tbody = document.querySelector('#table tbody');
+  tbody.innerHTML = DATA.map((d) => {
+    const [a, b, c, e, f, g] = d.r;
+    return `<tr class="${d.ours ? 'ours' : ''}"><td>${d.role}${d.ours ? `<small>${d.ours}</small>` : ''}</td>
+      <td class="num">${fmtN(a)} – ${fmtN(b)}</td><td class="num">${fmtN(c)} – ${fmtN(e)}</td><td class="num">${fmtN(f)} – ${fmtN(g)}</td></tr>`;
+  }).join('');
+</script>
+</body>
+</html>

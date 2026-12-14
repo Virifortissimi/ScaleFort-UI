@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { finalize } from 'rxjs';
 import { ApiService, PayoutRequestItem } from '../../core/services/api.service';
 import { ToastService } from '../../core/services/toast.service';
+import { apiErrorMessage } from '../../shared/utils/api-error';
 
 @Component({
   selector: 'app-payout-requests',
@@ -178,6 +179,15 @@ export class PayoutRequestsComponent implements OnInit {
       return;
     }
 
+    // Paid and Rejected are final and notify the affiliate, so confirm them.
+    if (status === "Paid" || status === "Rejected") {
+      const amount = `NGN ${Number(request.amount ?? 0).toLocaleString("en-NG")}`;
+      const verb = status === "Paid" ? "Mark as PAID" : "REJECT";
+      if (!window.confirm(`${verb} the ${amount} payout for ${request.fullName}? This cannot be undone.`)) {
+        return;
+      }
+    }
+
     this.busyId.set(request.id);
     const adminNote = this.noteFor(request.id) || undefined;
     this.api
@@ -193,8 +203,8 @@ export class PayoutRequestsComponent implements OnInit {
           this.toast.success(response.message ?? `Payout marked as ${status}.`);
           this.loadRequests();
         },
-        error: () => {
-          this.toast.error('Unable to update payout status.');
+        error: (error: unknown) => {
+          this.toast.error(apiErrorMessage(error, 'Unable to update payout status.'));
         },
       });
   }

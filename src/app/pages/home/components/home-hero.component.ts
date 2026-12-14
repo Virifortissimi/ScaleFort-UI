@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AnimateOnScrollDirective } from '../../../shared/directives/animate-on-scroll.directive';
 import { MagneticDirective } from '../../../shared/directives/magnetic.directive';
+import { SITE_STATS } from '../../../shared/data/site-stats.data';
 
 @Component({
   selector: 'app-home-hero',
@@ -31,40 +32,21 @@ import { MagneticDirective } from '../../../shared/directives/magnetic.directive
             </p>
             
             <div appAnimateOnScroll [animateDelay]="240" class="home-hero__actions">
-              <a appMagnetic routerLink="/tech-school/apply" class="btn-school no-underline">Start Your Tech Career</a>
-              <a appMagnetic routerLink="/it-services/quote" class="btn-it-outline no-underline">Build My Product</a>
-              <a appMagnetic routerLink="/corporate-training/apply" class="btn-corporate-outline no-underline">Train My Team</a>
+              <a appMagnetic routerLink="/tech-school/apply" class="btn-primary btn-lg no-underline">Start Your Tech Career</a>
+              <div class="home-hero__links">
+                <a routerLink="/it-services/quote" class="home-hero__link no-underline">Build My Product <span aria-hidden="true">→</span></a>
+                <a routerLink="/corporate-training/apply" class="home-hero__link no-underline">Train My Team <span aria-hidden="true">→</span></a>
+              </div>
             </div>
 
-            <!-- Proof checklist in 2-column checklist layout -->
-            <div appAnimateOnScroll [animateDelay]="300" class="home-hero__proof-list">
-              <ul class="proof-list__items">
+            <ul appAnimateOnScroll [animateDelay]="300" class="home-hero__proof" aria-label="Scalefort at a glance">
+              @for (item of proof; track item.label) {
                 <li>
-                  <svg class="check-icon check-icon--green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  NDPR/GDPR Compliant
+                  <strong>{{ item.value }}{{ item.suffix }}</strong>
+                  <span>{{ item.label }}</span>
                 </li>
-                <li>
-                  <svg class="check-icon check-icon--amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  100+ Learners Trained
-                </li>
-                <li>
-                  <svg class="check-icon check-icon--rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  98% Client Satisfaction
-                </li>
-                <li>
-                  <svg class="check-icon check-icon--dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  Lagos-Based, Africa-Focused
-                </li>
-              </ul>
-            </div>
+              }
+            </ul>
           </div>
 
           <!-- Right Column Visual Content (Mockup Layout adapted to brand colors) -->
@@ -80,13 +62,23 @@ import { MagneticDirective } from '../../../shared/directives/magnetic.directive
               <div class="shape-element shape-wave"></div>
             </div>
 
-            <!-- Cutout Image: Beautiful AI-generated lady matching mockup yellow leather jacket -->
-            <img
-              src="assets/images/home/hero-woman.png"
-              alt="Smiling professional modern woman in yellow jacket and orange glasses with hands on chest"
-              class="home-hero__person animate-float"
-              decoding="async"
-            />
+            <!-- WebP is ~47KB vs the 1.7MB PNG fallback; this is the LCP image, so load it eagerly. -->
+            <picture class="contents">
+              <source
+                type="image/webp"
+                srcset="assets/images/home/hero-laptop-lady-v2-640.webp 640w, assets/images/home/hero-laptop-lady-v2-1280.webp 1280w"
+                sizes="(max-width: 1024px) 90vw, 50vw"
+              />
+              <img
+                src="assets/images/home/hero-laptop-lady-v2.png"
+                alt="Professional woman working on a laptop in a modern tech workspace"
+                class="home-hero__person animate-float"
+                width="1728"
+                height="910"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </picture>
           </div>
         </div>
       </div>
@@ -161,10 +153,10 @@ import { MagneticDirective } from '../../../shared/directives/magnetic.directive
     }
 
     .home-hero__title {
-      font-size: clamp(3rem, 5.8vw, 4.75rem);
-      line-height: 1.04;
+      font-size: clamp(3.25rem, 6.6vw, 5.75rem);
+      line-height: 0.98;
       font-weight: 800;
-      color: #0f172a;
+      color: var(--ink-primary);
       letter-spacing: -0.035em;
       margin: 0;
     }
@@ -179,65 +171,67 @@ import { MagneticDirective } from '../../../shared/directives/magnetic.directive
       max-width: 38rem;
       margin: 1.8rem 0 0;
       line-height: 1.7;
-      color: #475569; /* slate-600 */
+      color: var(--ink-secondary);
       font-size: clamp(1.05rem, 1.1vw, 1.2rem);
     }
 
     .home-hero__actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 1.2rem;
-      margin-top: 2.2rem;
-    }
-
-    .home-hero__proof-list {
-      margin-top: 3.5rem;
-      max-width: 40rem;
-    }
-
-    .proof-list__items {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1.1rem 2rem;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .proof-list__items li {
-      display: flex;
       align-items: center;
-      gap: 0.7rem;
-      font-size: 0.95rem;
+      gap: 1.25rem 2rem;
+      margin-top: 2.4rem;
+    }
+
+    .home-hero__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.75rem;
+    }
+
+    .home-hero__link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
       font-weight: 600;
-      color: #334155; /* slate-700 */
-      transition: color 200ms ease;
+      color: var(--ink-primary);
+      border-bottom: 2px solid var(--border-default);
+      padding-bottom: 0.15rem;
+      transition: border-color 180ms ease, gap 180ms var(--ease-snap);
     }
 
-    .proof-list__items li:hover {
-      color: #0f172a;
+    .home-hero__link:hover {
+      border-color: var(--green-500);
+      gap: 0.65rem;
     }
 
-    .check-icon {
-      width: 1.1rem;
-      height: 1.1rem;
-      flex: 0 0 auto;
+    .home-hero__proof {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 2.5rem;
+      margin: 3rem 0 0;
+      padding: 1.5rem 0 0;
+      list-style: none;
+      border-top: 1px solid var(--border-subtle);
     }
 
-    .check-icon--green {
-      color: var(--green-500);
+    .home-hero__proof li {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
     }
 
-    .check-icon--amber {
-      color: var(--amber-600);
+    .home-hero__proof strong {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--ink-primary);
     }
 
-    .check-icon--rose {
-      color: var(--rose-500);
-    }
-
-    .check-icon--dark {
-      color: var(--border-strong);
+    .home-hero__proof span {
+      font-size: 0.85rem;
+      color: var(--ink-tertiary);
     }
 
     .home-hero__visual {
@@ -313,18 +307,20 @@ import { MagneticDirective } from '../../../shared/directives/magnetic.directive
       box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.15);
     }
 
+    /* The hero image is a rectangular photo, so frame it as a card centred over the shapes */
     .home-hero__person {
       position: absolute;
-      top: -24%;
-      bottom: -15%;
-      right: -10%;
-      width: 120%;
-      height: 138%;
-      object-fit: contain;
+      inset: 0;
+      margin: auto;
+      width: 92%;
+      height: auto;
+      aspect-ratio: 1728 / 910;
+      object-fit: cover;
       z-index: 4;
-      filter: drop-shadow(0 20px 40px rgba(15, 23, 42, 0.22));
-      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-      transform-origin: bottom center;
+      border: 6px solid var(--surface-base);
+      border-radius: 1.75rem;
+      box-shadow: 0 30px 70px rgba(10, 10, 10, 0.28);
+      transition: transform 0.6s var(--ease-snap);
     }
 
     .home-hero__visual:hover .home-hero__person {
@@ -353,29 +349,9 @@ import { MagneticDirective } from '../../../shared/directives/magnetic.directive
       }
     }
 
-    /* Dark Mode Styling Integration */
-    :host-context(.dark) .home-hero__title {
-      color: #f8fafc;
-    }
-
+    /* Dark Mode Styling Integration (text colours flip via the --ink tokens) */
     :host-context(.dark) .home-hero__title .title-accent {
       color: #7df3b2; /* Keep dark mode green brand accent */
-    }
-
-    :host-context(.dark) .home-hero__copy {
-      color: #94a3b8; /* slate-400 */
-    }
-
-    :host-context(.dark) .proof-list__items li {
-      color: #94a3b8;
-    }
-
-    :host-context(.dark) .proof-list__items li:hover {
-      color: #f1f5f9;
-    }
-
-    :host-context(.dark) .check-icon--dark {
-      color: rgba(255, 255, 255, 0.2);
     }
 
     /* Responsive adjustments */
@@ -387,28 +363,6 @@ import { MagneticDirective } from '../../../shared/directives/magnetic.directive
 
       .home-hero__content {
         max-width: 48rem;
-        text-align: center;
-        margin-inline: auto;
-      }
-
-      .home-hero__eyebrow {
-        margin-inline: auto;
-      }
-
-      .home-hero__copy {
-        margin-inline: auto;
-      }
-
-      .home-hero__actions {
-        justify-content: center;
-      }
-
-      .home-hero__proof-list {
-        margin-inline: auto;
-      }
-
-      .proof-list__items {
-        justify-content: center;
       }
 
       .home-hero__visual {
@@ -439,19 +393,15 @@ import { MagneticDirective } from '../../../shared/directives/magnetic.directive
 
       .home-hero__actions {
         flex-direction: column;
+        align-items: stretch;
       }
 
-      .home-hero__actions a {
-        width: 100%;
-      }
-
-      .proof-list__items {
-        grid-template-columns: 1fr;
-        gap: 1rem;
+      .home-hero__proof {
+        gap: 1rem 1.75rem;
       }
 
       .home-hero__visual {
-        height: 25rem;
+        height: 20rem;
       }
 
       .shape-green {
@@ -472,10 +422,13 @@ import { MagneticDirective } from '../../../shared/directives/magnetic.directive
       }
 
       .home-hero__person {
-        width: 95%;
-        height: 95%;
+        width: 100%;
+        border-width: 4px;
+        border-radius: 1.25rem;
       }
     }
   `],
 })
-export class HomeHeroComponent {}
+export class HomeHeroComponent {
+  readonly proof = [SITE_STATS.learnersTrained, SITE_STATS.clientSatisfaction, SITE_STATS.projectsDelivered];
+}

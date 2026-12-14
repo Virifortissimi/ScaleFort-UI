@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ElementRef, HostListener, NgZone, ViewChild, inject } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs/operators';
 import { ThemeService } from '../../core/services/theme.service';
 import { AuthService } from '../../core/services/auth.service';
 
@@ -311,6 +313,9 @@ export class HeaderComponent {
   readonly auth = inject(AuthService);
   readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
+  private readonly zone = inject(NgZone);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
 
   scrolled = false;
   mobileOpen = false;
@@ -402,27 +407,72 @@ export class HeaderComponent {
     { value: 'dark', label: 'Dark mode' },
   ];
 
-  @HostListener('window:scroll')
-  onScroll(): void {
-    this.scrolled = window.scrollY > 12;
-    if (this.scrolled) {
-      this.openDropdown = null;
-    }
+  constructor() {
+    this.zone.runOutsideAngular(() => {
+      const onScroll = () => this.onScroll();
+      const onResize = () => this.onResize();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onResize, { passive: true });
+      this.destroyRef.onDestroy(() => {
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onResize);
+      });
+    });
+
+    // Browser back/forward and in-app links must not leave the mobile menu open (and the page scroll-locked).
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationStart),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => {
+        if (this.mobileOpen || this.openDropdown) {
+          this.closeMobileMenu(false);
+          this.openDropdown = null;
+          this.cdr.markForCheck();
+        }
+      });
   }
 
-  @HostListener('window:resize')
-  onResize(): void {
-    if (window.innerWidth < 1024) {
-      this.openDropdown = null;
+  private onScroll(): void {
+    const scrolled = window.scrollY > 12;
+    const closeDropdown = scrolled && this.openDropdown !== null;
+    if (scrolled === this.scrolled && !closeDropdown) {
       return;
     }
-    this.closeMobileMenu(false);
+    this.zone.run(() => {
+      this.scrolled = scrolled;
+      if (closeDropdown) {
+        this.openDropdown = null;
+      }
+      this.cdr.markForCheck();
+    });
+  }
+
+  private onResize(): void {
+    if (window.innerWidth < 1024) {
+      if (this.openDropdown !== null) {
+        this.zone.run(() => {
+          this.openDropdown = null;
+          this.cdr.markForCheck();
+        });
+      }
+      return;
+    }
+    if (this.mobileOpen) {
+      this.zone.run(() => {
+        this.closeMobileMenu(false);
+        this.cdr.markForCheck();
+      });
+    }
   }
 
   @HostListener('document:keydown', ['$event'])
   onDocumentKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
-      this.closeMenus();
+      if (this.mobileOpen || this.openDropdown) {
+        this.closeMenus();
+      }
       return;
     }
 
@@ -463,7 +513,7 @@ export class HeaderComponent {
     this.mobileOpenGroup = null;
     this.lockBodyScroll();
     this.previousFocusedElement = document.activeElement as HTMLElement | null;
-    queueMicrotask(() => this.focusFirstMobileMenuElement());
+    setTimeout(() => this.focusFirstMobileMenuElement());
   }
 
   toggleMobileGroup(key: string): void {
@@ -471,6 +521,9 @@ export class HeaderComponent {
   }
 
   closeMobileMenu(restoreFocus = true): void {
+    if (!this.mobileOpen) {
+      return;
+    }
     this.mobileOpen = false;
     this.mobileOpenGroup = null;
     this.unlockBodyScroll();

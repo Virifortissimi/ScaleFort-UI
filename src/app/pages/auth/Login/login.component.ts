@@ -32,7 +32,7 @@ export class LoginComponent {
       updateOn: 'blur',
     }),
     password: this.fb.nonNullable.control('', {
-      validators: [Validators.required, Validators.minLength(8)],
+      validators: [Validators.required],
       updateOn: 'blur',
     }),
   });
@@ -92,6 +92,7 @@ export class LoginComponent {
                 token: response.data.twoFactorToken,
                 email: response.data.email ?? this.form.controls.usernameOrEmail.value,
                 cooldown: response.data.retryAfterSeconds ?? 0,
+                returnUrl: this.safeReturnUrl() ?? undefined,
               },
             });
             return;
@@ -106,7 +107,7 @@ export class LoginComponent {
 
           this.canResendConfirmation.set(false);
           this.toast.success('Signed in successfully.');
-          void this.navigateToReturnUrl();
+          // Navigation happens in the isAuthenticated() effect.
         },
         error: (error: unknown) => {
           const details = this.extractErrorDetails(error);
@@ -163,7 +164,12 @@ export class LoginComponent {
   }
 
   private navigateToReturnUrl(): Promise<boolean> {
+    return this.router.navigateByUrl(this.safeReturnUrl() ?? '/affiliate');
+  }
+
+  /** Same-site paths only ("/x", never "//host" or "/\\host"). */
+  private safeReturnUrl(): string | null {
     const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-    return this.router.navigateByUrl(returnUrl && returnUrl.startsWith('/') ? returnUrl : '/affiliate');
+    return returnUrl && /^\/(?![/\\])/.test(returnUrl) ? returnUrl : null;
   }
 }

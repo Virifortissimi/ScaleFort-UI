@@ -30,7 +30,7 @@ import { AuthService } from '../../core/services/auth.service';
             } @else {
               <a routerLink="/register" class="btn-notify btn-lg">Become an Affiliate</a>
             }
-            <a href="#how-it-works" class="btn-secondary btn-lg">How it Works</a>
+            <a [routerLink]="[]" fragment="how-it-works" class="btn-secondary btn-lg no-underline">How it Works</a>
           </div>
         </header>
 

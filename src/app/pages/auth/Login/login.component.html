@@ -37,10 +37,10 @@
           type="password"
           formControlName="password"
           class="w-full rounded-[10px] border border-border-base bg-bg-white px-4 py-3 text-text-body placeholder:text-text-disabled"
-          placeholder="Minimum 8 characters"
+          placeholder="Your password"
         />
         @if (isInvalid('password')) {
-          <p class="form-error" role="alert">Password must be at least 8 characters.</p>
+          <p class="form-error" role="alert">Please enter your password.</p>
         }
       </div>
 
@@ -54,7 +54,7 @@
         </button>
       }
 
-      <button type="submit" class="btn-primary w-full" [disabled]="form.invalid || loading()" [attr.aria-busy]="loading()">
+      <button type="submit" class="btn-primary w-full" [disabled]="loading()" [attr.aria-busy]="loading()">
         {{ loading() ? 'Signing in...' : 'Sign in' }}
       </button>
 

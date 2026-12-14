@@ -26,7 +26,9 @@
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-JXHLLEKVJW"></script>
   <script>
     gtag('js', new Date());
-    gtag('config', 'G-JXHLLEKVJW');
+    // Page views are sent by AnalyticsService on every route change (including the first),
+    // so the initial config must not send one too.
+    gtag('config', 'G-JXHLLEKVJW', { send_page_view: false });
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -46,6 +48,20 @@
   <link rel="apple-touch-icon" href="/assets/pwa/icon-192.svg" />
 
   <title>Scalefort | Africa's Complete Tech Company</title>
+
+  <script>
+    // Apply the saved/system theme before first paint to avoid a light flash for dark-mode users.
+    (function () {
+      try {
+        var saved = localStorage.getItem('scalefort_theme');
+        var dark = saved === 'dark' || ((!saved || saved === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <style>
     #app-loader {

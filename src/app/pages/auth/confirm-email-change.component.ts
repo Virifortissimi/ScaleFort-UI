@@ -56,6 +56,16 @@ export class ConfirmEmailChangeComponent {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (response) => {
+          if (response.success === false) {
+            const failure = response.message?.trim() || this.extractErrorMessage(null);
+            this.message.set(failure);
+            this.toast.error(failure);
+            return;
+          }
+          // The old session belongs to the previous email address.
+          if (this.auth.isAuthenticated()) {
+            this.auth.logout();
+          }
           const message = response.message ?? 'Your email address has been updated successfully. Please sign in again.';
           this.message.set(message);
           this.toast.success(message);

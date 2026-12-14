@@ -1,31 +1,36 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./src/**/*.{html,ts}'],
+  // `.overline` is our eyebrow component class; block Tailwind's text-decoration utility of the same name.
+  blocklist: ['overline'],
+  // Follow the in-app theme switch (ThemeService toggles .dark on <html>), not just the OS setting.
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
         'bg-base': '#FFFFFF',
         'bg-white': '#FFFFFF',
         'bg-subtle': '#F5F5F5',
-        'dark-bg-base': '#0B1020',
-        'dark-bg-surface': '#141B2D',
-        'dark-bg-subtle': '#1A2236',
         'text-primary': '#0A0A0A',
         'text-body': '#3D3D3D',
+        'text-secondary': '#3D3D3D',
         'text-muted': '#787878',
+        'text-tertiary': '#787878',
         'text-disabled': '#ADADAD',
-        'dark-text-primary': '#F6F8FF',
-        'dark-text-body': '#D7DEEE',
-        'dark-text-muted': '#AEB8CC',
         'btn-dark': '#0A0A0A',
         'btn-grey': '#FFFFFF',
         'border-base': '#D2D2D2',
-        'dark-border-base': '#2C3750',
+        'border-faint': '#F0F0F0',
         particle: '#6B74E8',
         'accent-school': '#16C65A',
         'accent-it': '#D97706',
         'accent-corporate': '#F43F5E',
         'surface-dark': '#0A0A0A',
+        // Theme-aware colours backed by the CSS variables in global_styles.css. They follow
+        // dark mode and `.band-dark` automatically (no opacity modifiers: they are var() values).
+        ink: { DEFAULT: 'var(--ink-primary)', soft: 'var(--ink-secondary)', muted: 'var(--ink-tertiary)' },
+        line: { DEFAULT: 'var(--border-subtle)', strong: 'var(--border-default)' },
+        surface: { DEFAULT: 'var(--surface-base)', raised: 'var(--surface-raised)', subtle: 'var(--surface-subtle)' },
         success: '#16C65A',
         warning: '#F59E0B',
         error: '#EF4444',

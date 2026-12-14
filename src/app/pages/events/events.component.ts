@@ -126,7 +126,7 @@ import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scr
             </p>
             <div class="flex flex-wrap items-center justify-center gap-4">
               <a routerLink="/contact" class="btn-primary no-underline">Contact Team</a>
-              <a href="#why-attend" class="btn-ghost">Learn More ↓</a>
+              <a [routerLink]="[]" fragment="why-attend" class="btn-ghost">Learn More ↓</a>
             </div>
           </article>
         }

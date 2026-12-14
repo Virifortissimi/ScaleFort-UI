@@ -6,11 +6,11 @@ export interface ProcessStep {
 export const processSteps: ProcessStep[] = [
   {
     title: 'Explore Our Programs',
-    description: 'Visit our website to learn about our learning tracks, including foundational and advanced classes in tech skills like Cloud, .NET backend development, and more. Choose the path that fits your career goals'
+    description: 'Visit our website to learn about our learning tracks, .NET Engineering, Frontend Engineering and Coding with AI. Choose the path that fits your career goals'
   },
   {
     title: 'Build a Strong Foundation in Tech Essentials',
-    description: 'In just 24 weeks, you\'ll master the basics of Frontend Development, Backend Engineering, Cloud Computing, and Customer Success. Our comprehensive program is designed to equip you with the core skills needed to excel in these roles, setting you up for a successful career in tech.'
+    description: 'In just 24 weeks, you\'ll master the foundations of your chosen track: .NET Engineering, Frontend Engineering, or Coding with AI. Our comprehensive program is designed to equip you with the core skills needed to excel in these roles, setting you up for a successful career in tech.'
   },
   {
     title: 'Gain Practical Experience and Build Your Portfolio',

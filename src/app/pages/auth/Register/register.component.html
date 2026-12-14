@@ -36,20 +36,6 @@
       </div>
 
       <div>
-        <label for="register-phone" class="mb-2 block text-sm font-medium text-text-body">Phone number</label>
-        <input
-          id="register-phone"
-          type="tel"
-          formControlName="phone"
-          class="w-full rounded-[10px] border border-border-base bg-bg-white px-4 py-3 text-text-body placeholder:text-text-disabled"
-          placeholder="+2348012345678"
-        />
-        @if (isInvalid('phone')) {
-          <p class="form-error" role="alert">Enter a valid Nigerian phone number.</p>
-        }
-      </div>
-
-      <div>
         <label for="register-password" class="mb-2 block text-sm font-medium text-text-body">Password</label>
         <input
           id="register-password"
@@ -84,7 +70,7 @@
         <p class="form-feedback form-feedback-error" role="alert">{{ error() }}</p>
       }
 
-      <button type="submit" class="btn-primary w-full" [disabled]="form.invalid || loading()" [attr.aria-busy]="loading()">
+      <button type="submit" class="btn-primary w-full" [disabled]="loading()" [attr.aria-busy]="loading()">
         {{ loading() ? 'Creating account...' : 'Create account' }}
       </button>
 

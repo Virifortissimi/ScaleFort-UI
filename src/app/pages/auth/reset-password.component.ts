@@ -57,7 +57,7 @@ import { ToastService } from '../../core/services/toast.service';
             <p class="form-feedback form-feedback-error" role="alert">{{ error() }}</p>
           }
 
-          <button type="submit" class="btn-primary w-full" [disabled]="form.invalid || loading() || !!linkError()">
+          <button type="submit" class="btn-primary w-full" [disabled]="loading() || !!linkError()">
             {{ loading() ? 'Resetting password...' : 'Reset password' }}
           </button>
 

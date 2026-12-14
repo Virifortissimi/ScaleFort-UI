@@ -17,7 +17,7 @@ import { MagneticDirective } from '../../../shared/directives/magnetic.directive
           Unlock your potential with the right guidance. Scale smarter, not harder.
         </p>
         <div appAnimateOnScroll [animateDelay]="220" class="flex flex-wrap gap-3">
-          <a appMagnetic routerLink="/get-started" class="btn-primary">Start Your Journey</a>
+          <a appMagnetic routerLink="/tech-school/apply" class="btn-primary">Start Your Journey</a>
           <a appMagnetic routerLink="/contact" class="btn-secondary">Talk to a Mentor Advisor</a>
         </div>
       </div>

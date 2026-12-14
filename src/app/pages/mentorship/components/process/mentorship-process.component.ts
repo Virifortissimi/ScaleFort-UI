@@ -39,7 +39,7 @@ import { MagneticDirective } from '../../../../shared/directives/magnetic.direct
 
     <!-- CTA -->
     <div appAnimateOnScroll [animateDelay]="220" class="text-center mt-16">
-      <a appMagnetic routerLink="/get-started" class="btn-primary">
+      <a appMagnetic routerLink="/tech-school/apply" class="btn-primary">
         Start Your Journey
       </a>
     </div>

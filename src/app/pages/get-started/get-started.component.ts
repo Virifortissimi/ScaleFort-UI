@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, HostListener, OnDestroy, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, OnDestroy, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgClass } from '@angular/common';
 import { ApiService, EnrolmentPayload, PricingDetails } from '../../core/services/api.service';
@@ -9,16 +9,8 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { debounceTime } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-
-const TRACKS = [
-  'Frontend Development',
-  'Backend Development (.NET)',
-  'Backend Development (Python/Django)',
-  'Cloud Computing',
-  'Data Analysis',
-  'UI/UX Design',
-  'Cybersecurity',
-] as const;
+import { TRACK_NAMES, normalizeTrackName } from '../../shared/data/tracks.data';
+import { nigerianPhoneValidator } from '../../shared/validators/phone';
 
 type PaymentPlan = 'full' | 'instalment' | 'secure_slot';
 
@@ -104,12 +96,13 @@ const PLAN_SUMMARIES: Record<PaymentPlan, PaymentPlanSummary> = {
               <div>
                 <label for="phone" class="text-sm font-medium text-text-body">Phone</label>
                 <input id="phone" type="tel" formControlName="phone" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white text-base text-text-primary" placeholder="+234..." />
-                @if (isInvalid('phone')) { <p class="text-xs text-error mt-1" role="alert">Enter a valid Nigerian phone number.</p> }
+                @if (isInvalid('phone')) { <p class="text-xs text-error mt-1" role="alert">Enter a valid Nigerian mobile number, e.g. 0803 123 4567.</p> }
               </div>
 
               <div class="md:col-span-2">
                 <label for="whatsapp" class="text-sm font-medium text-text-body">WhatsApp Number (optional)</label>
                 <input id="whatsapp" type="tel" formControlName="whatsapp" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white text-base text-text-primary" placeholder="+234..." />
+                @if (isInvalid('whatsapp')) { <p class="text-xs text-error mt-1" role="alert">Enter a valid Nigerian WhatsApp number, or leave it blank.</p> }
               </div>
             </div>
           }
@@ -153,7 +146,7 @@ const PLAN_SUMMARIES: Record<PaymentPlan, PaymentPlanSummary> = {
                 <label class="block border border-border-base rounded-card p-4 cursor-pointer" [ngClass]="form.controls.plan.value === 'full' ? 'ring-2 ring-btn-dark' : ''">
                   <input type="radio" class="sr-only" formControlName="plan" value="full" />
                   <p class="font-semibold text-text-primary">Full Payment - NGN 300,000</p>
-                  <p class="text-sm text-text-muted">Save NGN 50,000 versus instalment option.</p>
+                  <p class="text-sm text-text-muted">Pay once, with no balance to track afterwards.</p>
                 </label>
                 <label class="block border border-border-base rounded-card p-4 cursor-pointer" [ngClass]="form.controls.plan.value === 'instalment' ? 'ring-2 ring-btn-dark' : ''">
                   <input type="radio" class="sr-only" formControlName="plan" value="instalment" />
@@ -248,7 +241,7 @@ const PLAN_SUMMARIES: Record<PaymentPlan, PaymentPlanSummary> = {
             @if (step() < 3) {
               <button type="button" (click)="nextStep()" class="btn-primary sm:ml-auto">Continue</button>
             } @else {
-              <button type="submit" [disabled]="form.invalid || loading() || status() === 'preparing_payment'" [attr.aria-busy]="loading() || status() === 'preparing_payment'" class="btn-primary sm:ml-auto disabled:opacity-50 disabled:cursor-not-allowed">
+              <button type="submit" [disabled]="loading() || status() === 'preparing_payment'" [attr.aria-busy]="loading() || status() === 'preparing_payment'" class="btn-primary sm:ml-auto disabled:opacity-50 disabled:cursor-not-allowed">
                 {{ loading() ? 'Submitting...' : status() === 'preparing_payment' ? 'Preparing Payment...' : 'Submit & Continue to Payment' }}
               </button>
             }
@@ -259,10 +252,10 @@ const PLAN_SUMMARIES: Record<PaymentPlan, PaymentPlanSummary> = {
     </section>
 
     @if (paymentModalOpen() && paymentIframeUrl()) {
-      <div class="payment-overlay" role="dialog" aria-modal="true" aria-labelledby="tech-school-payment-title">
-        <div class="payment-dialog" [style.top.px]="paymentDialogTop()" [style.left.px]="paymentDialogLeft()">
+      <div class="payment-overlay" (click)="onOverlayClick($event)">
+        <div class="payment-dialog" role="dialog" aria-modal="true" aria-labelledby="tech-school-payment-title" tabindex="-1">
           <div class="payment-header">
-            <h3 id="tech-school-payment-title" class="text-base font-semibold text-text-primary m-0">Pay with Paystack</h3>
+            <h3 id="tech-school-payment-title" class="text-base font-semibold m-0">Pay with Paystack</h3>
             <div class="flex items-center gap-2">
               <button
                 type="button"
@@ -275,7 +268,7 @@ const PLAN_SUMMARIES: Record<PaymentPlan, PaymentPlanSummary> = {
               <button type="button" (click)="closePaymentModal()" class="text-text-muted hover:text-text-primary text-2xl leading-none px-2" aria-label="Close payment modal">&times;</button>
             </div>
           </div>
-          <div class="px-4 py-2 border-b border-border-base bg-bg-subtle text-xs text-text-muted">
+          <div class="payment-hint px-4 py-2 text-xs">
             Complete checkout in Paystack, then click "I have completed payment" to verify and continue.
           </div>
           <iframe class="w-full h-[calc(82svh-97px)]" [src]="paymentIframeUrl()" title="Paystack Checkout"></iframe>
@@ -289,31 +282,31 @@ const PLAN_SUMMARIES: Record<PaymentPlan, PaymentPlanSummary> = {
     }
 
     .payment-overlay {
-      position: absolute;
+      position: fixed;
       inset: 0;
       z-index: 5000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       padding: 1rem;
-      background: transparent;
-    }
-
-    .payment-overlay::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 0;
       background: rgba(15, 23, 42, 0.58);
     }
 
     .payment-dialog {
-      position: absolute;
-      z-index: 1;
-      transform: translate(-50%, -50%);
       width: min(100%, 48rem);
       height: min(82svh, 44rem);
       overflow: hidden;
       border-radius: 8px;
-      background: #ffffff;
+      background: var(--surface-raised, #ffffff);
+      color: var(--ink-primary);
       box-shadow: 0 28px 90px rgba(15, 23, 42, 0.28);
+      outline: none;
+    }
+
+    .payment-hint {
+      border-bottom: 1px solid var(--border-default);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
     }
 
     .payment-header {
@@ -352,8 +345,16 @@ export class GetStartedComponent implements OnDestroy {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  readonly tracks = TRACKS;
+  /** Pending timers (payment polling); cleared when the page is left. */
+  private readonly timers = new Set<ReturnType<typeof setTimeout>>();
+  private destroyed = false;
+  /** The application already created for this exact payload, so reopening checkout does not duplicate it. */
+  private submittedApplication: { id: string; signature: string } | null = null;
+  private focusBeforeModal: HTMLElement | null = null;
+
+  readonly tracks = TRACK_NAMES;
   readonly stepNumbers = [1, 2, 3] as const;
   readonly trustSignals: ReadonlyArray<string> = [
     'Payments are processed securely via Paystack (PCI-compliant).',
@@ -370,17 +371,15 @@ export class GetStartedComponent implements OnDestroy {
   readonly paymentVerificationStatus = signal<'idle' | 'verifying'>('idle');
   readonly currentApplicationId = signal<string | null>(null);
   readonly currentPaymentReference = signal<string | null>(null);
-  readonly paymentDialogTop = signal(0);
-  readonly paymentDialogLeft = signal(0);
 
   readonly form = this.fb.nonNullable.group({
     name: this.fb.nonNullable.control('', { validators: [Validators.required, Validators.minLength(2), Validators.maxLength(100)], updateOn: 'blur' }),
     email: this.fb.nonNullable.control('', { validators: [Validators.required, Validators.email], updateOn: 'blur' }),
-    phone: this.fb.nonNullable.control('', { validators: [Validators.required, Validators.pattern(/^(\+234|0)[789]\d{9}$/)], updateOn: 'blur' }),
-    whatsapp: this.fb.nonNullable.control('', { updateOn: 'blur' }),
+    phone: this.fb.nonNullable.control('', { validators: [Validators.required, nigerianPhoneValidator], updateOn: 'blur' }),
+    whatsapp: this.fb.nonNullable.control('', { validators: [nigerianPhoneValidator], updateOn: 'blur' }),
     occupation: this.fb.nonNullable.control('', { validators: [Validators.required], updateOn: 'blur' }),
-    experience: this.fb.nonNullable.control('', { validators: [Validators.required], updateOn: 'blur' }),
-    track: this.fb.nonNullable.control('', { validators: [Validators.required], updateOn: 'blur' }),
+    experience: this.fb.nonNullable.control('', { validators: [Validators.required], updateOn: 'change' }),
+    track: this.fb.nonNullable.control('', { validators: [Validators.required], updateOn: 'change' }),
     plan: this.fb.nonNullable.control<PaymentPlan>('full', { validators: [Validators.required], updateOn: 'change' }),
     referral: this.fb.nonNullable.control('', { updateOn: 'blur' }),
     referralId: this.fb.nonNullable.control('', { updateOn: 'blur' }),
@@ -395,19 +394,23 @@ export class GetStartedComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.unlockPageScroll();
+    this.destroyed = true;
+    this.timers.forEach((id) => clearTimeout(id));
+    this.timers.clear();
+    if (this.paymentModalOpen()) {
+      this.unlockPageScroll();
+    }
   }
 
-  @HostListener('window:resize')
-  @HostListener('window:scroll')
-  updatePaymentDialogPosition(): void {
-    if (!this.paymentModalOpen()) {
-      return;
-    }
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.closePaymentModal();
+  }
 
-    const hostTop = this.getHostDocumentTop();
-    this.paymentDialogTop.set(window.scrollY + window.innerHeight / 2 - hostTop);
-    this.paymentDialogLeft.set(window.innerWidth / 2);
+  onOverlayClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) {
+      this.closePaymentModal();
+    }
   }
 
   isInvalid(field: keyof typeof this.form.controls): boolean {
@@ -464,8 +467,18 @@ export class GetStartedComponent implements OnDestroy {
   }
 
   submit(): void {
+    if (this.loading() || this.status() === 'preparing_payment') {
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      const step1Invalid = (['name', 'email', 'phone', 'whatsapp'] as const).some((f) => this.form.controls[f].invalid);
+      const step2Invalid = (['occupation', 'experience', 'track'] as const).some((f) => this.form.controls[f].invalid);
+      if (step1Invalid) {
+        this.step.set(1);
+      } else if (step2Invalid) {
+        this.step.set(2);
+      }
       return;
     }
 
@@ -478,10 +491,8 @@ export class GetStartedComponent implements OnDestroy {
     const referralId = manualReferralId || savedReferralId || undefined;
     const allowFallbackReferralDiscount = Boolean(manualReferralId && this.referralValidationStatus() === 'valid');
 
-    this.currentApplicationId.set(null);
     this.currentPaymentReference.set(null);
     this.paymentVerificationStatus.set('idle');
-    this.status.set('loading');
 
     const payload: EnrolmentPayload = {
       name: this.form.controls.name.value,
@@ -495,6 +506,17 @@ export class GetStartedComponent implements OnDestroy {
       referral: referralId,
     };
 
+    // Reopening checkout for an unchanged application must not create a duplicate record.
+    const signature = JSON.stringify(payload);
+    if (this.submittedApplication?.signature === signature) {
+      this.status.set('preparing_payment');
+      this.preparePaymentAndOpenCheckout(this.submittedApplication.id, payload, allowFallbackReferralDiscount);
+      return;
+    }
+
+    this.currentApplicationId.set(null);
+    this.status.set('loading');
+
     this.api.submitEnrolment(payload).subscribe({
       next: (response) => {
         const applicationId = response.data?.applicationId;
@@ -504,6 +526,7 @@ export class GetStartedComponent implements OnDestroy {
           return;
         }
 
+        this.submittedApplication = { id: applicationId, signature };
         this.status.set('preparing_payment');
         this.preparePaymentAndOpenCheckout(applicationId, payload, allowFallbackReferralDiscount);
       },
@@ -558,13 +581,34 @@ export class GetStartedComponent implements OnDestroy {
   }
 
   closePaymentModal(): void {
+    if (!this.paymentModalOpen()) {
+      return;
+    }
     this.paymentModalOpen.set(false);
     this.paymentIframeUrl.set(null);
     this.paymentVerificationStatus.set('idle');
     this.unlockPageScroll();
+    this.focusBeforeModal?.focus();
+    this.focusBeforeModal = null;
+  }
+
+  private schedule(fn: () => void, ms: number): void {
+    if (this.destroyed) {
+      return;
+    }
+    const id = setTimeout(() => {
+      this.timers.delete(id);
+      if (!this.destroyed) {
+        fn();
+      }
+    }, ms);
+    this.timers.add(id);
   }
 
   private pollPaymentStatus(applicationId: string, remainingAttempts: number): void {
+    if (this.destroyed) {
+      return;
+    }
     this.api.getPaymentStatus(applicationId).subscribe({
       next: (statusResponse) => {
         if (statusResponse.success && statusResponse.data?.isPaid) {
@@ -581,7 +625,7 @@ export class GetStartedComponent implements OnDestroy {
         }
 
         if (remainingAttempts > 0) {
-          setTimeout(() => this.pollPaymentStatus(applicationId, remainingAttempts - 1), 2000);
+          this.schedule(() => this.pollPaymentStatus(applicationId, remainingAttempts - 1), 2000);
           return;
         }
 
@@ -590,7 +634,7 @@ export class GetStartedComponent implements OnDestroy {
       },
       error: () => {
         if (remainingAttempts > 0) {
-          setTimeout(() => this.pollPaymentStatus(applicationId, remainingAttempts - 1), 2000);
+          this.schedule(() => this.pollPaymentStatus(applicationId, remainingAttempts - 1), 2000);
           return;
         }
 
@@ -622,7 +666,7 @@ export class GetStartedComponent implements OnDestroy {
       this.toast.info(`Referral discount applied. You will pay NGN ${amount.toLocaleString('en-NG')}.`);
     }
 
-    setTimeout(() => {
+    {
       this.api
         .initializePaystackPayment(applicationId, {
           customerEmail: payload.email,
@@ -642,10 +686,11 @@ export class GetStartedComponent implements OnDestroy {
             this.currentApplicationId.set(applicationId);
             this.currentPaymentReference.set(payment.reference);
             this.paymentIframeUrl.set(trustedPaymentUrl);
+            this.focusBeforeModal = document.activeElement as HTMLElement | null;
             this.paymentModalOpen.set(true);
             this.lockPageScroll();
-            this.updatePaymentDialogPosition();
             this.status.set('idle');
+            this.schedule(() => this.host.nativeElement.querySelector<HTMLElement>('.payment-dialog')?.focus(), 0);
             this.analytics.trackLead('Tech School', payload.track, amount);
             this.toast.info('Complete payment in the modal to secure your spot.');
           },
@@ -654,7 +699,7 @@ export class GetStartedComponent implements OnDestroy {
             this.toast.error('Unable to initialize payment right now. Please try again.');
           },
         });
-    }, 1200);
+    }
   }
 
   private amountForPlan(plan: PaymentPlan, pricing?: PricingDetails, hasReferral = false): number {
@@ -730,7 +775,9 @@ export class GetStartedComponent implements OnDestroy {
       };
 
       if (parsed.values) {
-        this.form.patchValue(parsed.values as Partial<typeof this.form.value>, { emitEvent: false });
+        const values = { ...parsed.values } as Partial<typeof this.form.value>;
+        values.track = normalizeTrackName(values.track as string | undefined) ?? '';
+        this.form.patchValue(values, { emitEvent: false });
       }
 
       if (parsed.step && [1, 2, 3].includes(parsed.step)) {
@@ -751,8 +798,9 @@ export class GetStartedComponent implements OnDestroy {
     const presetReferralId = this.route.snapshot.queryParamMap.get('ref')?.trim();
     let updated = false;
 
-    if (presetTrack && this.isKnownTrack(presetTrack)) {
-      this.form.controls.track.setValue(presetTrack, { emitEvent: false });
+    const knownTrack = normalizeTrackName(presetTrack);
+    if (knownTrack) {
+      this.form.controls.track.setValue(knownTrack, { emitEvent: false });
       updated = true;
     }
 
@@ -774,10 +822,6 @@ export class GetStartedComponent implements OnDestroy {
     if (presetReferralId) {
       queueMicrotask(() => this.validateReferralId(false));
     }
-  }
-
-  private isKnownTrack(track: string): track is (typeof TRACKS)[number] {
-    return (TRACKS as readonly string[]).includes(track);
   }
 
   private isKnownPlan(plan: string): plan is PaymentPlan {
@@ -823,16 +867,4 @@ export class GetStartedComponent implements OnDestroy {
     document.body.style.overflow = '';
     document.body.classList.remove('payment-modal-active');
   }
-
-  private getHostDocumentTop(): number {
-    const host = document.querySelector('app-get-started');
-    if (!host) {
-      return 0;
-    }
-
-    return host.getBoundingClientRect().top + window.scrollY;
-  }
 }
-
-
-

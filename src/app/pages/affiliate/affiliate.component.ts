@@ -226,7 +226,7 @@ import { ToastService } from '../../core/services/toast.service';
                   </div>
 
                   <div class="flex flex-wrap gap-3">
-                    <button type="submit" class="btn-primary" [disabled]="profileForm.invalid || profileSaving() || profileLoading()">
+                    <button type="submit" class="btn-primary" [disabled]="profileSaving() || profileLoading()">
                       {{ profileSaving() ? 'Saving details...' : 'Save details' }}
                     </button>
                     <button type="button" class="btn-secondary" (click)="cancelProfileEditor()" [disabled]="profileSaving()">
@@ -279,7 +279,7 @@ import { ToastService } from '../../core/services/toast.service';
                   </div>
 
                   <div class="flex flex-wrap gap-3">
-                    <button type="submit" class="btn-primary" [disabled]="passwordForm.invalid || passwordSaving()">
+                    <button type="submit" class="btn-primary" [disabled]="passwordSaving()">
                       {{ passwordSaving() ? 'Updating password...' : 'Change password' }}
                     </button>
                     <button type="button" class="btn-secondary" (click)="cancelPasswordEditor()" [disabled]="passwordSaving()">
@@ -330,7 +330,7 @@ import { ToastService } from '../../core/services/toast.service';
                   <p class="text-sm text-text-muted">Your current email stays active until you confirm the link sent to the new one.</p>
 
                   <div class="flex flex-wrap gap-3">
-                    <button type="submit" class="btn-primary" [disabled]="emailForm.invalid || emailSaving()">
+                    <button type="submit" class="btn-primary" [disabled]="emailSaving()">
                       {{ emailSaving() ? 'Sending confirmation...' : 'Send confirmation link' }}
                     </button>
                     <button type="button" class="btn-secondary" (click)="cancelEmailEditor()" [disabled]="emailSaving()">
@@ -512,7 +512,7 @@ import { ToastService } from '../../core/services/toast.service';
                     </div>
 
                     <div class="flex flex-wrap gap-3">
-                      <button type="submit" class="btn-primary" [disabled]="payoutForm.invalid || payoutSubmitting()">
+                      <button type="submit" class="btn-primary" [disabled]="payoutSubmitting()">
                         {{ payoutSubmitting() ? 'Sending request...' : 'Submit payout request' }}
                       </button>
                       <button type="button" class="btn-secondary" (click)="cancelPayoutEditor()" [disabled]="payoutSubmitting()">
@@ -1087,7 +1087,7 @@ export class AffiliateComponent implements OnInit, OnDestroy {
     }),
     payoutMethod: this.fb.nonNullable.control('Bank Transfer', {
       validators: [Validators.required],
-      updateOn: 'blur',
+      updateOn: 'change',
     }),
     bankCode: this.fb.nonNullable.control('', {
       validators: [Validators.maxLength(20)],

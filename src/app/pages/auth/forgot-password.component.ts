@@ -45,7 +45,7 @@ import { ToastService } from '../../core/services/toast.service';
             <p class="form-feedback form-feedback-error" role="alert">{{ error() }}</p>
           }
 
-          <button type="submit" class="btn-primary w-full" [disabled]="form.invalid || loading()">
+          <button type="submit" class="btn-primary w-full" [disabled]="loading()">
             {{ loading() ? 'Sending reset link...' : 'Send reset link' }}
           </button>
 

@@ -1,21 +1,22 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { NgClass } from '@angular/common';
 import { Router } from '@angular/router';
 import { ApiService, ContactPayload } from '../../core/services/api.service';
 import { AnalyticsService } from '../../core/services/analytics.service';
 import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scroll.directive';
 import { ToastService } from '../../core/services/toast.service';
+import { internationalPhoneValidator } from '../../shared/validators/phone';
+import { apiErrorMessage } from '../../shared/utils/api-error';
 
 type FormMode = 'contact' | 'quote' | 'corporate';
 
 @Component({
   selector: 'app-get-in-touch',
   standalone: true,
-  imports: [ReactiveFormsModule, NgClass, AnimateOnScrollDirective],
+  imports: [ReactiveFormsModule, AnimateOnScrollDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section appAnimateOnScroll class="section bg-bg-white">
+    <section class="section bg-bg-white">
       <div class="container-base max-w-4xl">
         <div appAnimateOnScroll [animateDelay]="80" class="text-center mb-10">
           <p class="overline mb-2">{{ modeLabel() }}</p>
@@ -23,10 +24,10 @@ type FormMode = 'contact' | 'quote' | 'corporate';
           <p class="text-text-muted">{{ subline() }}</p>
         </div>
 
-        <form appAnimateOnScroll [animateDelay]="140" [formGroup]="form" (ngSubmit)="submit()" class="form-elevated grid grid-cols-1 md:grid-cols-2 gap-6" novalidate>
+        <form [formGroup]="form" (ngSubmit)="submit()" class="form-elevated grid grid-cols-1 md:grid-cols-2 gap-6" novalidate>
           <div class="md:col-span-2">
             <label for="name" class="text-sm font-medium text-text-body">Full Name</label>
-            <input id="name" type="text" formControlName="name" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white" />
+            <input id="name" type="text" formControlName="name" autocomplete="name" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white" />
             @if (isInvalid('name')) {
               <p class="text-xs text-error mt-1" role="alert">Please enter your full name.</p>
             }
@@ -34,7 +35,7 @@ type FormMode = 'contact' | 'quote' | 'corporate';
 
           <div>
             <label for="email" class="text-sm font-medium text-text-body">Email</label>
-            <input id="email" type="email" formControlName="email" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white" />
+            <input id="email" type="email" formControlName="email" autocomplete="email" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white" />
             @if (isInvalid('email')) {
               <p class="text-xs text-error mt-1" role="alert">Please enter a valid email address.</p>
             }
@@ -42,9 +43,9 @@ type FormMode = 'contact' | 'quote' | 'corporate';
 
           <div>
             <label for="phone" class="text-sm font-medium text-text-body">Phone</label>
-            <input id="phone" type="tel" formControlName="phone" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white" />
+            <input id="phone" type="tel" formControlName="phone" autocomplete="tel" placeholder="+234 803 123 4567" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white" />
             @if (isInvalid('phone')) {
-              <p class="text-xs text-error mt-1" role="alert">Please enter a valid Nigerian phone number.</p>
+              <p class="text-xs text-error mt-1" role="alert">Please enter a valid phone number, including the country code if outside Nigeria.</p>
             }
           </div>
 
@@ -91,7 +92,7 @@ type FormMode = 'contact' | 'quote' | 'corporate';
             </div>
             <div>
               <label for="preferredStartDate" class="text-sm font-medium text-text-body">Preferred Start Date</label>
-              <input id="preferredStartDate" type="date" formControlName="preferredStartDate" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white" />
+              <input id="preferredStartDate" type="date" formControlName="preferredStartDate" [min]="today" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white" />
               @if (isInvalid('preferredStartDate')) {
                 <p class="text-xs text-error mt-1" role="alert">Please pick a preferred start date.</p>
               }
@@ -100,14 +101,14 @@ type FormMode = 'contact' | 'quote' | 'corporate';
 
           <div class="md:col-span-2">
             <label for="message" class="text-sm font-medium text-text-body">Message</label>
-            <textarea id="message" rows="5" formControlName="message" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white"></textarea>
+            <textarea id="message" rows="5" formControlName="message" maxlength="4000" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base bg-bg-white"></textarea>
             @if (isInvalid('message')) {
-              <p class="text-xs text-error mt-1" role="alert">Please enter your message.</p>
+              <p class="text-xs text-error mt-1" role="alert">Please enter a message of at least 10 characters.</p>
             }
           </div>
 
           <div class="md:col-span-2">
-            <button type="submit" [disabled]="form.invalid || loading()" [attr.aria-busy]="loading()" class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed">
+            <button type="submit" [disabled]="loading()" [attr.aria-busy]="loading()" class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed">
               {{ loading() ? 'Submitting...' : submitLabel() }}
             </button>
           </div>
@@ -126,6 +127,8 @@ export class GetInTouchComponent implements OnInit {
   readonly mode = signal<FormMode>('contact');
   readonly status = signal<'idle' | 'loading' | 'success' | 'error'>('idle');
   readonly loading = computed(() => this.status() === 'loading');
+  /** Earliest selectable start date (local), as yyyy-mm-dd. */
+  readonly today = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 
   readonly form = this.fb.nonNullable.group({
     name: this.fb.nonNullable.control('', {
@@ -137,7 +140,7 @@ export class GetInTouchComponent implements OnInit {
       updateOn: 'blur',
     }),
     phone: this.fb.nonNullable.control('', {
-      validators: [Validators.required, Validators.pattern(/^(\+234|0)[789]\d{9}$/)],
+      validators: [Validators.required, internationalPhoneValidator],
       updateOn: 'blur',
     }),
     enquiryType: this.fb.nonNullable.control<'Tech School' | 'IT Services' | 'Corporate Training' | 'General'>('General', {
@@ -148,7 +151,7 @@ export class GetInTouchComponent implements OnInit {
     preferredStartDate: this.fb.nonNullable.control('', { updateOn: 'blur' }),
     companySector: this.fb.nonNullable.control('', { updateOn: 'blur' }),
     message: this.fb.nonNullable.control('', {
-      validators: [Validators.required, Validators.minLength(10)],
+      validators: [Validators.required, Validators.minLength(10), Validators.maxLength(4000)],
       updateOn: 'blur',
     }),
   });
@@ -207,6 +210,9 @@ export class GetInTouchComponent implements OnInit {
   }
 
   submit(): void {
+    if (this.loading()) {
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -234,14 +240,19 @@ export class GetInTouchComponent implements OnInit {
 
     request.subscribe({
       next: (response) => {
+        this.status.set('idle');
+        if (response?.success === false) {
+          // Keep what the user typed so they can fix and resend.
+          this.toast.error(response.message?.trim() || 'Submission failed. Please try again.');
+          return;
+        }
         this.resetForm();
-        this.status.set('idle');
         this.analytics.trackLead('Contact', payload.enquiryType);
-        this.toast.success(response.message?.trim() || "Your request has been sent. We'll get back within 1 business day.");
+        this.toast.success(response?.message?.trim() || "Your request has been sent. We'll get back within 1 business day.");
       },
-      error: () => {
+      error: (error: unknown) => {
         this.status.set('idle');
-        this.toast.error('Submission failed. Please try again.');
+        this.toast.error(apiErrorMessage(error, 'Submission failed. Please try again.'));
       },
     });
   }

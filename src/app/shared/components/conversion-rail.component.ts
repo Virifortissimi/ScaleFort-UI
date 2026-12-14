@@ -112,7 +112,11 @@ export class ConversionRailComponent {
 
   readonly visible = computed<boolean>(() => {
     const path = this.cleanPath(this.currentUrl());
-    const hiddenPrefixes = ['/affiliate', '/login', '/register', '/payment/success'];
+    // Account, admin and checkout flows: the marketing rail only gets in the way there.
+    const hiddenPrefixes = [
+      '/affiliate', '/admin', '/login', '/register', '/forgot-password', '/reset-password',
+      '/verify-2fa', '/confirm-account', '/confirm-email-change', '/payment/', '/tech-school/apply',
+    ];
     return !hiddenPrefixes.some((prefix) => path.startsWith(prefix));
   });
 
