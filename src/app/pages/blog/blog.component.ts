@@ -1,199 +1,273 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { ApiService } from '../../core/services/api.service';
+import { ToastService } from '../../core/services/toast.service';
+import { apiErrorMessage } from '../../shared/utils/api-error';
 import { BLOG_POSTS } from '../../shared/data/blog-posts.data';
 import { BlogPost } from '../../shared/models/blog-post.model';
-import { ParticleFieldComponent } from '../../shared/components/particle-field.component';
-import { MagneticDirective } from '../../shared/directives/magnetic.directive';
-import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scroll.directive';
+
+/** Topic chips are built from each post's first tag. */
+const TOPIC_LABELS: Record<string, string> = {
+  career: 'Careers',
+  design: 'Design',
+  security: 'Security',
+  cloud: 'Cloud',
+  data: 'Data',
+};
 
 @Component({
   selector: 'app-blog',
   standalone: true,
-  imports: [RouterLink, DatePipe, ParticleFieldComponent, MagneticDirective, AnimateOnScrollDirective],
+  imports: [RouterLink, DatePipe, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <!-- Hero Section -->
-    <section appAnimateOnScroll class="relative overflow-hidden bg-bg-white section-hero z-[1]">
-      <div class="hero-orbs" aria-hidden="true">
-        <div class="orb orb-green"></div>
-        <div class="orb orb-amber"></div>
-        <div class="orb orb-violet"></div>
-      </div>
-      <div class="dot-grid-hero" aria-hidden="true"></div>
-      <app-particle-field density="normal" variant="light" />
-
-      <div class="container-base relative z-10">
-        <div class="max-w-4xl">
-          <p appAnimateOnScroll [animateDelay]="80" class="overline mb-6">Scalefort Insights</p>
-          <h1 appAnimateOnScroll [animateDelay]="120" class="type-display text-text-primary mb-6">
-            Tech Insights, Career Guidance, and Delivery Playbooks
-          </h1>
-          <p appAnimateOnScroll [animateDelay]="180" class="type-body-l text-text-muted max-w-2xl mb-10">
-            Practical content for learners, founders, and teams building digital products across Africa.
-          </p>
-        </div>
-
-        <!-- Featured Post -->
-        @if (loading()) {
-          <div class="animate-pulse card-base bg-bg-white/40 backdrop-blur-sm border border-border-base p-6 md:p-10 rounded-card grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-            <div class="aspect-[16/10] bg-bg-subtle rounded-xl"></div>
-            <div>
-              <div class="h-4 w-32 bg-bg-subtle rounded mb-6"></div>
-              <div class="h-10 w-full bg-bg-subtle rounded mb-4"></div>
-              <div class="h-10 w-2/3 bg-bg-subtle rounded mb-6"></div>
-              <div class="h-4 w-full bg-bg-subtle rounded mb-2"></div>
-              <div class="h-4 w-full bg-bg-subtle rounded mb-8"></div>
-              <div class="h-12 w-48 bg-bg-subtle rounded-pill"></div>
-            </div>
-          </div>
-        } @else {
-          @if (featuredPost(); as featured) {
-            <article appAnimateOnScroll [animateDelay]="240" class="card-base bg-bg-white/40 backdrop-blur-sm border border-border-base p-6 md:p-10 rounded-card grid grid-cols-1 lg:grid-cols-2 gap-10 items-center group">
-              <div class="relative aspect-[16/10] overflow-hidden rounded-xl shadow-lg group-hover:shadow-xl transition-all duration-500">
-                <picture>
-                  <source type="image/avif" [attr.srcset]="coverSrcset(featured, 'avif')" sizes="(max-width: 1280px) 100vw, 50vw" />
-                  <source type="image/webp" [attr.srcset]="coverSrcset(featured, 'webp')" sizes="(max-width: 1280px) 100vw, 50vw" />
-                  <img
-                    [src]="coverImage(featured, 1280, 'webp')"
-                    [alt]="featured.title"
-                    class="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
-                    decoding="async"
-                  />
-                </picture>
-                <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
-              </div>
-              <div>
-                <p class="overline text-accent-school mb-4">Featured Playbook</p>
-                <h2 class="type-h1 text-text-primary mb-5 group-hover:text-accent-it transition-colors">{{ featured.title }}</h2>
-                <div class="flex items-center gap-4 mb-6 text-sm font-mono text-text-muted">
-                  <span>{{ featured.publishedAt | date: 'mediumDate' }}</span>
-                  <span class="w-1 h-1 rounded-full bg-border-strong"></span>
-                  <span>{{ featured.readingTimeMinutes }} MIN READ</span>
-                </div>
-                <p class="type-body text-text-secondary mb-8 line-clamp-3">{{ featured.excerpt }}</p>
-                <div class="flex flex-wrap gap-2 mb-8">
-                  @for (tag of featured.tags; track tag) {
-                    <span class="px-3 py-1 bg-bg-subtle border border-border-base rounded-pill text-[10px] font-bold uppercase tracking-wider text-text-muted">#{{ tag }}</span>
-                  }
-                </div>
-                <a appMagnetic [routerLink]="['/blog', featured.slug]" class="btn-primary no-underline inline-flex items-center gap-3">
-                  Read Full Insight
-                  <span class="text-xl">→</span>
-                </a>
-              </div>
-            </article>
-          }
-        }
-      </div>
-    </section>
-
-    <!-- Post Grid Section -->
-    <section class="section bg-bg-subtle/30 relative z-[1]">
-      <div class="dot-grid-section" aria-hidden="true"></div>
-      <div class="container-base relative z-10">
-        <div class="flex items-end justify-between mb-12">
-          <div>
-            <p class="overline text-amber-600 mb-2">Technical Tracks</p>
-            <h2 class="type-h2 text-text-primary">Recent Articles</h2>
-          </div>
-          <div class="hidden md:flex gap-2">
-            <!-- Filter chips placeholder -->
-            <button class="px-4 py-2 rounded-pill bg-bg-white border border-border-strong text-xs font-semibold text-text-primary">All posts</button>
-            <button class="px-4 py-2 rounded-pill bg-transparent border border-border-base text-xs font-semibold text-text-muted hover:bg-bg-white">Engineering</button>
-            <button class="px-4 py-2 rounded-pill bg-transparent border border-border-base text-xs font-semibold text-text-muted hover:bg-bg-white">Design</button>
-          </div>
-        </div>
-
-        @if (loading()) {
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-            @for (item of [1, 2, 3]; track item) {
-              <div class="animate-pulse card-base bg-bg-white p-5 rounded-card border border-border-base">
-                <div class="aspect-video bg-bg-subtle rounded-xl mb-6"></div>
-                <div class="h-4 w-3/4 bg-bg-subtle rounded mb-4"></div>
-                <div class="h-6 w-full bg-bg-subtle rounded mb-2"></div>
-                <div class="h-6 w-2/3 bg-bg-subtle rounded mb-6"></div>
-                <div class="h-4 w-full bg-bg-subtle rounded mb-8"></div>
-                <div class="h-4 w-32 bg-bg-subtle rounded mb-2"></div>
-              </div>
-            }
-          </div>
-        } @else {
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-            @for (post of secondaryPosts(); track post.slug) {
-              <article appAnimateOnScroll [animateDelay]="80 * ($index + 1)" class="card-base bg-bg-white p-5 rounded-card border border-border-base hover:shadow-2xl transition-all duration-500 group">
-                <div class="aspect-video overflow-hidden rounded-xl mb-6 relative">
-                  <picture>
-                    <source type="image/avif" [attr.srcset]="coverSrcset(post, 'avif')" sizes="(max-width: 1280px) 100vw, 33vw" />
-                    <source type="image/webp" [attr.srcset]="coverSrcset(post, 'webp')" sizes="(max-width: 1280px) 100vw, 33vw" />
-                    <img
-                      [src]="coverImage(post, 1280, 'webp')"
-                      [alt]="post.title"
-                      class="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </picture>
-                  <div class="absolute top-4 right-4 px-2 py-1 bg-white/90 backdrop-blur-sm rounded-md text-[10px] font-mono font-bold text-text-primary">
-                    {{ post.readingTimeMinutes }} MIN
-                  </div>
-                </div>
-                <div class="flex items-center gap-2 mb-3">
-                  @for (tag of post.tags.slice(0, 2); track tag) {
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-accent-school">{{ tag }}</span>
-                  }
-                </div>
-                <h3 class="type-h3 text-text-primary mb-4 line-clamp-2 h-14 group-hover:text-accent-it transition-colors">{{ post.title }}</h3>
-                <p class="type-body text-sm text-text-muted mb-6 line-clamp-3 flex-1">{{ post.excerpt }}</p>
-                <div class="flex items-center justify-between mt-auto pt-4 border-t border-border-faint">
-                  <span class="text-xs font-mono text-text-tertiary">{{ post.publishedAt | date: 'mediumDate' }}</span>
-                  <a [routerLink]="['/blog', post.slug]" class="text-xs font-bold uppercase tracking-widest text-text-primary no-underline inline-flex items-center gap-2 group/link">
-                    Read Article
-                    <span class="transform group-hover/link:translate-x-1 transition-transform">→</span>
-                  </a>
-                </div>
-              </article>
-            }
-          </div>
-        }
-      </div>
-    </section>
-
-    <!-- Newsletter / CTA -->
-    <section class="section bg-bg-white relative z-[1]">
+    <section class="bl-head">
       <div class="container-base">
-        <div appAnimateOnScroll class="card-base bg-surface-dark p-10 md:p-16 rounded-card border border-white/10 text-center relative overflow-hidden">
-          <div class="fb-particle-field" style="opacity: 0.15">
-            <app-particle-field density="sparse" variant="dark" />
-          </div>
-          <div class="relative z-10">
-            <p class="overline text-green-500 mb-4">Stay Informed</p>
-            <h2 class="type-h2 text-white mb-6">Want More Career and Industry Insights?</h2>
-            <p class="type-body text-white/70 max-w-2xl mx-auto mb-10">
-              Get practical resources that help you choose the right track and make better career decisions delivered directly to your inbox.
-            </p>
-            <div class="flex flex-col sm:flex-row justify-center gap-4">
-              <input type="email" placeholder="Enter your email" class="px-6 py-3 rounded-pill bg-white/5 border border-white/10 text-white focus:outline-none focus:border-green-500 w-full sm:w-80" />
-              <button appMagnetic class="btn-green no-underline">Subscribe Now</button>
+        <p class="bl-eyebrow"><span class="bl-dot" aria-hidden="true"></span>Scalefort Insights</p>
+        <h1 class="bl-title">Career guides and <span>delivery playbooks.</span></h1>
+        <p class="bl-lead">Practical reading for learners, founders and teams building digital products across Africa.</p>
+
+        <div class="bl-topics" role="group" aria-label="Filter articles by topic">
+          <button type="button" [class.is-active]="topic() === ''" [attr.aria-pressed]="topic() === ''" (click)="topic.set('')">All articles</button>
+          @for (t of topics; track t.key) {
+            <button type="button" [class.is-active]="topic() === t.key" [attr.aria-pressed]="topic() === t.key" (click)="topic.set(t.key)">{{ t.label }}</button>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="bl-body">
+      <div class="container-base">
+        @if (featuredPost(); as featured) {
+          <a [routerLink]="['/blog', featured.slug]" class="bl-feature no-underline">
+            <div class="bl-feature__media">
+              <picture>
+                <source type="image/avif" [attr.srcset]="coverSrcset(featured, 'avif')" sizes="(max-width: 1024px) 100vw, 55vw" />
+                <source type="image/webp" [attr.srcset]="coverSrcset(featured, 'webp')" sizes="(max-width: 1024px) 100vw, 55vw" />
+                <img [src]="coverImage(featured, 1280, 'webp')" [alt]="featured.title" decoding="async" />
+              </picture>
             </div>
+            <div class="bl-feature__text">
+              <p class="bl-kicker">Featured · {{ topicLabel(featured) }}</p>
+              <h2 class="bl-feature__title">{{ featured.title }}</h2>
+              <p class="bl-feature__excerpt">{{ featured.excerpt }}</p>
+              <p class="bl-meta">{{ featured.publishedAt | date: 'd MMM y' }} · {{ featured.readingTimeMinutes }} min read</p>
+              <span class="btn-primary bl-feature__cta">Read article <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        }
+
+        <div class="bl-grid">
+          @for (post of gridPosts(); track post.slug) {
+            <a [routerLink]="['/blog', post.slug]" class="bl-card no-underline">
+              <div class="bl-card__media">
+                <picture>
+                  <source type="image/avif" [attr.srcset]="coverSrcset(post, 'avif')" sizes="(max-width: 768px) 100vw, 33vw" />
+                  <source type="image/webp" [attr.srcset]="coverSrcset(post, 'webp')" sizes="(max-width: 768px) 100vw, 33vw" />
+                  <img [src]="coverImage(post, 1280, 'webp')" [alt]="post.title" loading="lazy" decoding="async" />
+                </picture>
+              </div>
+              <p class="bl-kicker">{{ topicLabel(post) }}</p>
+              <h3 class="bl-card__title">{{ post.title }}</h3>
+              <p class="bl-card__excerpt">{{ post.excerpt }}</p>
+              <p class="bl-meta bl-card__meta">{{ post.publishedAt | date: 'd MMM y' }} · {{ post.readingTimeMinutes }} min read</p>
+            </a>
+          } @empty {
+            @if (!featuredPost()) {
+              <p class="text-ink-soft">No articles in this topic yet.</p>
+            }
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container-base">
+        <div class="bl-news">
+          <div>
+            <p class="bl-news__eyebrow">Newsletter</p>
+            <h2 class="bl-news__title">New articles, cohort dates and resources, in your inbox.</h2>
+            <p class="bl-news__lead">Practical reading to help you choose the right track and make better career decisions. No spam.</p>
           </div>
+          @if (subscribed()) {
+            <p class="bl-news__ok" role="status">Thanks for subscribing. Look out for our next update.</p>
+          } @else {
+            <form [formGroup]="newsletterForm" (ngSubmit)="subscribe()" class="bl-news__form" novalidate>
+              <label for="blog-newsletter-email" class="sr-only">Newsletter email</label>
+              <input
+                id="blog-newsletter-email"
+                type="email"
+                autocomplete="email"
+                formControlName="email"
+                placeholder="you@example.com"
+                [attr.aria-invalid]="emailInvalid()"
+              />
+              <button type="submit" class="btn-primary" [disabled]="submitting()">
+                {{ submitting() ? 'Subscribing...' : 'Subscribe Now' }}
+              </button>
+              @if (emailInvalid()) {
+                <p class="bl-news__err" role="alert">Please enter a valid email address.</p>
+              }
+            </form>
+          }
         </div>
       </div>
     </section>
   `,
+  styles: [`
+    :host { display: block; }
+    .bl-head { padding-block: 120px 40px; }
+    .bl-eyebrow {
+      display: inline-flex; align-items: center; gap: 0.55rem; margin: 0 0 1.3rem; padding: 0.42rem 0.9rem;
+      border: 1px solid var(--border-default); border-radius: 999px; font-size: 0.85rem; font-weight: 600; color: var(--ink-secondary);
+    }
+    .bl-dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--green-500); }
+    .bl-title {
+      max-width: 52rem; margin: 0; font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-weight: 800;
+      font-size: clamp(2.5rem, 5.2vw, 4.25rem); line-height: 0.98; letter-spacing: -0.045em; color: var(--ink-primary);
+    }
+    .bl-title span { color: var(--green-600); }
+    :host-context(.dark) .bl-title span { color: #5ee49a; }
+    .bl-lead { max-width: 38rem; margin: 1.25rem 0 0; font-size: 1.15rem; line-height: 1.6; color: var(--ink-secondary); }
+    .bl-topics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
+    .bl-topics button {
+      padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--border-subtle); background: var(--surface-base);
+      font-size: 0.9rem; font-weight: 600; color: var(--ink-primary); transition: border-color 150ms ease, background-color 150ms ease;
+    }
+    .bl-topics button:hover { border-color: var(--border-default); }
+    .bl-topics button.is-active { background: var(--ink-primary); border-color: var(--ink-primary); color: var(--surface-base); }
+
+    .bl-body { padding-block: 16px 72px; }
+    .bl-feature {
+      display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center;
+      padding: 0.75rem; border: 1px solid var(--border-subtle); border-radius: 1.75rem; background: var(--surface-base); color: inherit;
+      transition: border-color 200ms ease;
+    }
+    .bl-feature:hover { border-color: var(--border-default); }
+    .bl-feature__media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 1.25rem; background: var(--surface-subtle); }
+    .bl-feature__media img, .bl-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 500ms ease; }
+    .bl-feature:hover img, .bl-card:hover img { transform: scale(1.03); }
+    .bl-feature__text { padding: 1rem 1.25rem 1rem 0; }
+    .bl-kicker { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--green-600); }
+    :host-context(.dark) .bl-kicker { color: #5ee49a; }
+    .bl-feature__title {
+      margin: 0.75rem 0 0; font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-weight: 800;
+      font-size: clamp(1.75rem, 3vw, 2.6rem); line-height: 1.05; letter-spacing: -0.03em; color: var(--ink-primary);
+    }
+    .bl-feature__excerpt { margin: 1rem 0 0; font-size: 1.05rem; line-height: 1.6; color: var(--ink-secondary); }
+    .bl-meta { margin: 1rem 0 0; font-size: 0.85rem; color: var(--ink-tertiary); }
+    .bl-feature__cta { margin-top: 1.5rem; display: inline-flex; gap: 0.5rem; }
+
+    .bl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
+    .bl-card {
+      display: flex; flex-direction: column; padding: 0.75rem 0.75rem 1.25rem; border: 1px solid var(--border-subtle);
+      border-radius: 1.5rem; background: var(--surface-base); color: inherit; transition: border-color 200ms ease;
+    }
+    .bl-card:hover { border-color: var(--border-default); }
+    .bl-card__media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 1rem; margin-bottom: 1.1rem; background: var(--surface-subtle); }
+    .bl-card .bl-kicker, .bl-card__title, .bl-card__excerpt, .bl-card__meta { padding-inline: 0.5rem; }
+    .bl-card__title {
+      margin: 0.5rem 0 0; font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-size: 1.3rem; font-weight: 700;
+      line-height: 1.2; letter-spacing: -0.02em; color: var(--ink-primary);
+    }
+    .bl-card__excerpt { margin: 0.6rem 0 0; font-size: 0.95rem; line-height: 1.55; color: var(--ink-secondary); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .bl-card__meta { margin-top: auto; padding-top: 1rem; }
+    .bl-feature:focus-visible, .bl-card:focus-visible { outline: 2px solid var(--green-500); outline-offset: 3px; }
+
+    .bl-news {
+      display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2rem; align-items: center;
+      padding: clamp(1.75rem, 4vw, 3rem); border-radius: 1.75rem; background: #0a0a0a; color: #ffffff;
+    }
+    .bl-news__eyebrow { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #5ee49a; }
+    .bl-news__title { margin: 0.75rem 0 0; font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-size: clamp(1.5rem, 2.6vw, 2.1rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: #ffffff; }
+    .bl-news__lead { margin: 0.75rem 0 0; color: rgba(255, 255, 255, 0.72); line-height: 1.6; }
+    .bl-news__form { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .bl-news__form input {
+      flex: 1 1 14rem; min-width: 0; padding: 0.85rem 1.2rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06); color: #ffffff; font-size: 1rem;
+    }
+    .bl-news__form input::placeholder { color: rgba(255, 255, 255, 0.5); }
+    .bl-news__form input:focus-visible { outline: 2px solid var(--green-500); outline-offset: 1px; }
+    .bl-news__err { flex-basis: 100%; margin: 0; font-size: 0.85rem; color: #fca5a5; }
+    .bl-news__ok { margin: 0; font-weight: 600; color: #5ee49a; }
+
+    @media (max-width: 1024px) {
+      .bl-feature, .bl-news { grid-template-columns: 1fr; }
+      .bl-feature__text { padding: 0.5rem 0.75rem 1rem; }
+      .bl-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .bl-head { padding-block: 104px 32px; }
+      .bl-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bl-feature:hover img, .bl-card:hover img { transform: none; }
+    }
+  `],
 })
-export class BlogComponent implements OnInit {
-  readonly loading = signal(true);
-  readonly posts = signal<ReadonlyArray<BlogPost>>([]);
-  readonly featuredPost = computed(() => this.posts()[0] ?? null);
-  readonly secondaryPosts = computed(() => this.posts().slice(1));
+export class BlogComponent {
+  private readonly api = inject(ApiService);
+  private readonly toast = inject(ToastService);
+  private readonly fb = inject(FormBuilder);
+
+  readonly posts = signal<ReadonlyArray<BlogPost>>(BLOG_POSTS);
+  readonly topic = signal('');
+  readonly topics = Array.from(new Set(BLOG_POSTS.map((p) => p.tags[0]).filter(Boolean))).map((key) => ({
+    key,
+    label: TOPIC_LABELS[key] ?? key.charAt(0).toUpperCase() + key.slice(1),
+  }));
+
+  private readonly visiblePosts = computed(() =>
+    this.topic() ? this.posts().filter((p) => p.tags[0] === this.topic()) : this.posts()
+  );
+  /** The newest post leads the page only when no topic filter is applied. */
+  readonly featuredPost = computed(() => (this.topic() ? null : this.posts()[0] ?? null));
+  readonly gridPosts = computed(() => (this.topic() ? this.visiblePosts() : this.posts().slice(1)));
+
+  readonly submitting = signal(false);
+  readonly subscribed = signal(false);
+  readonly newsletterForm = this.fb.nonNullable.group({
+    email: this.fb.nonNullable.control('', { validators: [Validators.required, Validators.email] }),
+  });
   readonly fallbackCoverBase = 'assets/images/blog/blog-fallback';
 
-  ngOnInit(): void {
-    setTimeout(() => {
-      this.posts.set(BLOG_POSTS);
-      this.loading.set(false);
-    }, 450);
+  topicLabel(post: BlogPost): string {
+    const key = post.tags[0] ?? '';
+    return TOPIC_LABELS[key] ?? key;
+  }
+
+  emailInvalid(): boolean {
+    const control = this.newsletterForm.controls.email;
+    return control.invalid && control.touched;
+  }
+
+  subscribe(): void {
+    if (this.submitting()) {
+      return;
+    }
+    if (this.newsletterForm.invalid) {
+      this.newsletterForm.markAllAsTouched();
+      return;
+    }
+    this.submitting.set(true);
+    this.api.submitNewsletter({ email: this.newsletterForm.controls.email.value.trim() }).subscribe({
+      next: (response) => {
+        this.submitting.set(false);
+        if (response?.success === false) {
+          this.toast.error(response.message?.trim() || 'Unable to subscribe right now.');
+          return;
+        }
+        this.subscribed.set(true);
+        this.newsletterForm.reset({ email: '' });
+        this.toast.success('Subscribed successfully.');
+      },
+      error: (error: unknown) => {
+        this.submitting.set(false);
+        this.toast.error(apiErrorMessage(error, 'Unable to subscribe right now.'));
+      },
+    });
   }
 
   coverSrcset(post: BlogPost, extension: 'avif' | 'webp'): string | null {
@@ -219,5 +293,3 @@ export class BlogComponent implements OnInit {
     return /\.[a-z0-9]+$/i.test(path);
   }
 }
-
-

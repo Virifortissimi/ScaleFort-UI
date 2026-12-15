@@ -23,7 +23,12 @@ export class AnalyticsService {
           return;
         }
 
-        gtag('config', environment.ga4MeasurementId, { page_path: event.urlAfterRedirects });
+        gtag('event', 'page_view', {
+          send_to: environment.ga4MeasurementId,
+          page_path: event.urlAfterRedirects,
+          page_location: window.location.href,
+          page_title: document.title,
+        });
       });
   }
 

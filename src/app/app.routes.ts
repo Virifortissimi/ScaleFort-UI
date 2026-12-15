@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { affiliateAuthGuard } from './core/guards/affiliate-auth.guard';
-import { AffiliateComponent } from './pages/affiliate/affiliate.component';
+import { adminGuard } from './core/guards/admin.guard';
 
 export const routes: Routes = [
   {
@@ -21,7 +21,6 @@ export const routes: Routes = [
   },
   {
     path: 'events',
-    canActivate: [affiliateAuthGuard],
     loadComponent: () => import('./pages/events/events.component').then((m) => m.EventsComponent),
   },
   {
@@ -53,26 +52,25 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/auth/confirm-email-change.component').then((m) => m.ConfirmEmailChangeComponent),
   },
   {
+    path: 'products',
+    loadComponent: () => import('./pages/products/products.component').then((m) => m.ProductsComponent),
+  },
+  {
     path: 'mentorship',
     loadComponent: () => import('./pages/mentorship/mentorship.component').then((m) => m.MentorshipComponent),
   },
   {
     path: 'alumni',
-    canActivate: [affiliateAuthGuard],
     loadComponent: () => import('./pages/alumni/alumni.component').then((m) => m.AlumniComponent),
-  },
-  {
-    path: 'assistant',
-    loadComponent: () => import('./shared/components/ai-chat-widget.component').then((m) => m.AiChatWidgetComponent),
   },
   {
     path: 'affiliate',
     canActivate: [affiliateAuthGuard],
-    component: AffiliateComponent,
+    loadComponent: () => import('./pages/affiliate/affiliate.component').then((m) => m.AffiliateComponent),
   },
   {
     path: 'admin/payouts',
-    canActivate: [affiliateAuthGuard],
+    canActivate: [adminGuard],
     loadComponent: () => import('./pages/admin/payout-requests.component').then((m) => m.PayoutRequestsComponent),
   },
   {
@@ -126,7 +124,6 @@ export const routes: Routes = [
   },
   {
     path: 'tech-school/preview/:track',
-    canActivate: [affiliateAuthGuard],
     loadComponent: () => import('./pages/courses/preview/course-preview.component').then((m) => m.CoursePreviewComponent),
   },
   {
@@ -170,31 +167,20 @@ export const routes: Routes = [
     pathMatch: 'full',
   },
 
-  {
-    path: 'courses/python',
-    loadComponent: () => import('./pages/courses/subpage/python.component').then((m) => m.PythonComponent),
-  },
-  {
-    path: 'courses/dotnet',
-    loadComponent: () => import('./pages/courses/subpage/dotnet.component').then((m) => m.DotnetComponent),
-  },
-  {
-    path: 'courses/data-analyst',
-    loadComponent: () => import('./pages/courses/subpage/dataanalysis.component').then((m) => m.DataAnalysisComponent),
-  },
-  {
-    path: 'courses/cloud-computing',
-    loadComponent: () => import('./pages/courses/subpage/cloud.component').then((m) => m.CloudComponent),
-  },
-  {
-    path: 'courses/frontend',
-    loadComponent: () => import('./pages/courses/subpage/frontend.component').then((m) => m.FrontendComponent),
-  },
+  ...(['dotnet', 'frontend', 'coding-with-ai'] as const).map((slug) => ({
+    path: `courses/${slug}`,
+    data: { slug },
+    loadComponent: () => import('./pages/courses/subpage/track-detail.component').then((m) => m.TrackDetailComponent),
+  })),
+  // Tracks retired for the three-track line-up: keep old links working.
+  ...['courses/python', 'courses/data-analyst', 'courses/cloud-computing', 'courses/ui-ux-design', 'courses/cybersecurity'].map(
+    (path) => ({ path, redirectTo: 'tech-school/courses', pathMatch: 'full' as const })
+  ),
 
   {
     path: 'get-started',
-    canActivate: [affiliateAuthGuard],
-    loadComponent: () => import('./pages/get-started/get-started.component').then((m) => m.GetStartedComponent),
+    redirectTo: 'tech-school/apply',
+    pathMatch: 'full',
   },
   {
     path: 'payment/success',
@@ -205,5 +191,8 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/vouchers/vouchers.component').then((m) => m.VouchersComponent),
   },
 
-  { path: '**', redirectTo: '' },
+  {
+    path: '**',
+    loadComponent: () => import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent),
+  },
 ];

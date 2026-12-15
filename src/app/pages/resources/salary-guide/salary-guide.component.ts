@@ -3,6 +3,10 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../../core/services/api.service';
 import { ToastService } from '../../../core/services/toast.service';
+import { nigerianPhoneValidator } from '../../../shared/validators/phone';
+import { apiErrorMessage } from '../../../shared/utils/api-error';
+
+type Field = 'name' | 'email' | 'whatsapp';
 
 @Component({
   selector: 'app-salary-guide',
@@ -18,33 +22,45 @@ import { ToastService } from '../../../core/services/toast.service';
           <p class="text-text-muted">Get the guide by email and receive recommended next steps for your path.</p>
         </div>
 
-        <form [formGroup]="form" (ngSubmit)="submit()" class="form-elevated grid grid-cols-1 gap-5" novalidate>
-          <div>
-            <label for="name" class="text-sm font-medium text-text-body">Name</label>
-            <input id="name" type="text" formControlName="name" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base" />
-          </div>
-
-          <div>
-            <label for="email" class="text-sm font-medium text-text-body">Email</label>
-            <input id="email" type="email" formControlName="email" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base" />
-          </div>
-
-          <div>
-            <label for="whatsapp" class="text-sm font-medium text-text-body">WhatsApp</label>
-            <input id="whatsapp" type="tel" formControlName="whatsapp" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base" />
-          </div>
-
-          <button type="submit" [disabled]="form.invalid || loading()" class="btn-primary disabled:opacity-50">
-            {{ loading() ? 'Submitting...' : 'Send Me the Guide' }}
-          </button>
-
-          @if (status() === 'success') {
-            <div class="border border-success rounded-card p-4">
-              <p class="text-text-body mb-3">Thanks. Check your email for the salary guide.</p>
-              <a routerLink="/tech-school/apply" class="btn-secondary no-underline">What's your next step?</a>
+        @if (status() === 'success') {
+          <div class="form-elevated border border-success rounded-card p-6 text-center" role="status">
+            <p class="text-text-body mb-4">Thanks. Check your email for the salary guide.</p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+              <a routerLink="/tech-school/apply" class="btn-primary no-underline">What's your next step?</a>
+              <button type="button" class="btn-secondary" (click)="startOver()">Request for someone else</button>
             </div>
-          }
-        </form>
+          </div>
+        } @else {
+          <form [formGroup]="form" (ngSubmit)="submit()" class="form-elevated grid grid-cols-1 gap-5" novalidate>
+            <div>
+              <label for="name" class="text-sm font-medium text-text-body">Name</label>
+              <input id="name" type="text" autocomplete="name" formControlName="name" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base" />
+              @if (isInvalid('name')) {
+                <p class="text-xs text-error mt-1" role="alert">Please enter your name.</p>
+              }
+            </div>
+
+            <div>
+              <label for="email" class="text-sm font-medium text-text-body">Email</label>
+              <input id="email" type="email" autocomplete="email" formControlName="email" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base" />
+              @if (isInvalid('email')) {
+                <p class="text-xs text-error mt-1" role="alert">Please enter a valid email address.</p>
+              }
+            </div>
+
+            <div>
+              <label for="whatsapp" class="text-sm font-medium text-text-body">WhatsApp</label>
+              <input id="whatsapp" type="tel" autocomplete="tel" formControlName="whatsapp" placeholder="0803 123 4567" class="mt-2 w-full px-4 py-3 rounded-[10px] border border-border-base" />
+              @if (isInvalid('whatsapp')) {
+                <p class="text-xs text-error mt-1" role="alert">Enter a valid Nigerian WhatsApp number, e.g. 0803 123 4567.</p>
+              }
+            </div>
+
+            <button type="submit" [disabled]="loading()" class="btn-primary disabled:opacity-50">
+              {{ loading() ? 'Submitting...' : 'Send Me the Guide' }}
+            </button>
+          </form>
+        }
       </div>
     </section>
   `,
@@ -61,12 +77,20 @@ export class SalaryGuideComponent {
     name: this.fb.nonNullable.control('', { validators: [Validators.required, Validators.minLength(2)], updateOn: 'blur' }),
     email: this.fb.nonNullable.control('', { validators: [Validators.required, Validators.email], updateOn: 'blur' }),
     whatsapp: this.fb.nonNullable.control('', {
-      validators: [Validators.required, Validators.pattern(/^(\+234|0)[789]\d{9}$/)],
+      validators: [Validators.required, nigerianPhoneValidator],
       updateOn: 'blur',
     }),
   });
 
+  isInvalid(field: Field): boolean {
+    const control = this.form.controls[field];
+    return control.invalid && control.touched;
+  }
+
   submit(): void {
+    if (this.loading()) {
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -76,21 +100,29 @@ export class SalaryGuideComponent {
 
     this.api
       .submitLeadMagnet({
-        name: this.form.controls.name.value,
-        email: this.form.controls.email.value,
-        whatsapp: this.form.controls.whatsapp.value,
+        name: this.form.controls.name.value.trim(),
+        email: this.form.controls.email.value.trim(),
+        whatsapp: this.form.controls.whatsapp.value.trim(),
       })
       .subscribe({
-        next: () => {
+        next: (response) => {
+          if (response?.success === false) {
+            this.status.set('error');
+            this.toast.error(response.message?.trim() || 'Unable to send guide right now. Please try again.');
+            return;
+          }
           this.status.set('success');
+          this.form.reset({ name: '', email: '', whatsapp: '' });
           this.toast.success('Guide request submitted. Check your email shortly.');
         },
-        error: () => {
+        error: (error: unknown) => {
           this.status.set('error');
-          this.toast.error('Unable to send guide right now. Please try again.');
+          this.toast.error(apiErrorMessage(error, 'Unable to send guide right now. Please try again.'));
         },
       });
   }
+
+  startOver(): void {
+    this.status.set('idle');
+  }
 }
-
-

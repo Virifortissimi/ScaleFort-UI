@@ -14,6 +14,8 @@ const AUTH_EXCLUDED_PATHS = [
   '/api/authentication/two-factor/login/verify',
   '/api/authentication/two-factor/login/resend',
   '/api/authentication/refresh-token',
+  // Logging out must never trigger another logout (a 401 here used to loop forever).
+  '/api/authentication/logout',
 ];
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
@@ -43,7 +45,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
       return next(authorizedRequest).pipe(
         catchError((error: unknown) => {
-          if (error instanceof HttpErrorResponse && error.status === 401) {
+          // Only a rejected token means the session ended; anonymous 401s are not a logout.
+          if (token && error instanceof HttpErrorResponse && error.status === 401) {
             auth.logout();
           }
 

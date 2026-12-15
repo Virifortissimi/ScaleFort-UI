@@ -1,481 +1,350 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AnimateOnScrollDirective } from '../../../shared/directives/animate-on-scroll.directive';
-import { MagneticDirective } from '../../../shared/directives/magnetic.directive';
+import { SITE_STATS } from '../../../shared/data/site-stats.data';
 
+/**
+ * Home hero: headline and actions on the left, a flat "bento" grid on the right
+ * with the photo and one solid tile per business pillar. No gradients, glows or
+ * coloured shadows: colour comes from solid brand fills and 1px borders.
+ */
 @Component({
   selector: 'app-home-hero',
   standalone: true,
-  imports: [RouterLink, AnimateOnScrollDirective, MagneticDirective],
+  imports: [RouterLink, AnimateOnScrollDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section appAnimateOnScroll class="home-hero section-hero relative z-[1] overflow-hidden">
-      <!-- Premium ambient background decoration -->
-      <div class="home-hero__ambient-bg" aria-hidden="true">
-        <div class="ambient-blob ambient-blob--top"></div>
-        <div class="ambient-blob ambient-blob--bottom"></div>
-      </div>
+    <section class="hero">
+      <div class="container-base hero__layout">
+        <div class="hero__content">
+          <p appAnimateOnScroll [animateDelay]="60" class="hero__eyebrow">
+            <span class="hero__dot" aria-hidden="true"></span>
+            Training · Software · Teams — from Lagos, for Africa
+          </p>
 
-      <div class="container-base">
-        <div class="home-hero__layout">
-          <!-- Left Column Content (Original Branding Content & Buttons) -->
-          <div class="home-hero__content">
-            <p appAnimateOnScroll [animateDelay]="80" class="home-hero__eyebrow overline">
-              Transforming Africa's Digital Future
-            </p>
-            <h1 appAnimateOnScroll [animateDelay]="120" class="home-hero__title type-display">
-              Africa's Complete <span class="title-accent">Tech Company</span>
-            </h1>
-            <p appAnimateOnScroll [animateDelay]="180" class="home-hero__copy type-body-l">
-              We train your developers, build your digital products, and upskill your enterprise teams from Lagos, for Africa.
-            </p>
-            
-            <div appAnimateOnScroll [animateDelay]="240" class="home-hero__actions">
-              <a appMagnetic routerLink="/tech-school/apply" class="btn-school no-underline">Start Your Tech Career</a>
-              <a appMagnetic routerLink="/it-services/quote" class="btn-it-outline no-underline">Build My Product</a>
-              <a appMagnetic routerLink="/corporate-training/apply" class="btn-corporate-outline no-underline">Train My Team</a>
-            </div>
+          <h1 appAnimateOnScroll [animateDelay]="120" class="hero__title">
+            Africa's Complete <span class="hero__accent">Tech Company</span>
+          </h1>
 
-            <!-- Proof checklist in 2-column checklist layout -->
-            <div appAnimateOnScroll [animateDelay]="300" class="home-hero__proof-list">
-              <ul class="proof-list__items">
-                <li>
-                  <svg class="check-icon check-icon--green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  NDPR/GDPR Compliant
-                </li>
-                <li>
-                  <svg class="check-icon check-icon--amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  100+ Learners Trained
-                </li>
-                <li>
-                  <svg class="check-icon check-icon--rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  98% Client Satisfaction
-                </li>
-                <li>
-                  <svg class="check-icon check-icon--dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  Lagos-Based, Africa-Focused
-                </li>
-              </ul>
-            </div>
+          <p appAnimateOnScroll [animateDelay]="180" class="hero__copy">
+            We train your developers, build your digital products, and upskill your enterprise teams.
+          </p>
+
+          <div appAnimateOnScroll [animateDelay]="240" class="hero__actions">
+            <a routerLink="/tech-school/apply" class="btn-primary btn-lg no-underline">Start Your Tech Career</a>
+            <a routerLink="/it-services/quote" class="btn-secondary btn-lg no-underline">Build My Product</a>
+            <a routerLink="/corporate-training/apply" class="hero__link no-underline">Train My Team <span aria-hidden="true">→</span></a>
           </div>
 
-          <!-- Right Column Visual Content (Mockup Layout adapted to brand colors) -->
-          <div appAnimateOnScroll [animateDelay]="220" class="home-hero__visual">
-            <div class="geometric-shapes" aria-hidden="true">
-              <!-- Shape Green (Brand green rotated square) -->
-              <div class="shape-element shape-green"></div>
-              <!-- Shape Dark (Brand dark / navy rotated square) -->
-              <div class="shape-element shape-dark"></div>
-              <!-- Shape Amber (Brand amber highlighting shape) -->
-              <div class="shape-element shape-amber"></div>
-              <!-- Shape Wave (Fluid wave shape at the bottom) -->
-              <div class="shape-element shape-wave"></div>
-            </div>
+          <dl appAnimateOnScroll [animateDelay]="300" class="hero__proof">
+            @for (item of proof; track item.label) {
+              <div>
+                <dt>{{ item.label }}</dt>
+                <dd>{{ item.value }}{{ item.suffix }}</dd>
+              </div>
+            }
+          </dl>
+        </div>
 
-            <!-- Cutout Image: Beautiful AI-generated lady matching mockup yellow leather jacket -->
-            <img
-              src="assets/images/home/hero-woman.png"
-              alt="Smiling professional modern woman in yellow jacket and orange glasses with hands on chest"
-              class="home-hero__person animate-float"
-              decoding="async"
-            />
-          </div>
+        <div appAnimateOnScroll [animateDelay]="200" class="bento" aria-label="What we do">
+          <figure class="tile tile--photo">
+            <picture>
+              <source
+                type="image/webp"
+                srcset="assets/images/home/hero-laptop-lady-v2-640.webp 640w, assets/images/home/hero-laptop-lady-v2-1280.webp 1280w"
+                sizes="(max-width: 1024px) 92vw, 46vw"
+              />
+              <img
+                src="assets/images/home/hero-laptop-lady-v2.png"
+                alt="Professional woman working on a laptop in a modern tech workspace"
+                width="1728"
+                height="910"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </picture>
+            <figcaption class="tile__chip">
+              <span class="hero__dot" aria-hidden="true"></span>
+              Next cohort: 6 February 2027
+            </figcaption>
+          </figure>
+
+          <a routerLink="/tech-school" class="tile tile--school no-underline">
+            <span class="tile__label">Tech School</span>
+            <span class="tile__title">3 tracks. Starts 6 Feb 2027.</span>
+            <span class="tile__arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a routerLink="/it-services" class="tile tile--build no-underline">
+            <span class="tile__label">IT Services</span>
+            <span class="tile__title">Web, mobile and cloud products, built.</span>
+            <span class="tile__arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a routerLink="/corporate-training" class="tile tile--teams no-underline">
+            <span class="tile__mark" aria-hidden="true"></span>
+            <span>
+              <span class="tile__label">Corporate Training</span>
+              <span class="tile__title">Upskill teams of 5 to 100+, on-site or virtual.</span>
+            </span>
+            <span class="tile__arrow" aria-hidden="true">↗</span>
+          </a>
         </div>
       </div>
     </section>
   `,
   styles: [`
-    .home-hero {
-      min-height: 92svh;
-      padding-block-start: 140px;
-      padding-block-end: 80px;
-      position: relative;
-      transition: background-color 300ms var(--ease-drift);
+    :host { display: block; }
+
+    .hero {
+      padding-block: 112px 64px;
     }
 
-    .home-hero__ambient-bg {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-
-    .ambient-blob {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(120px);
-      opacity: 0.5;
-    }
-
-    .ambient-blob--top {
-      top: -10%;
-      right: 10%;
-      width: 35vw;
-      height: 35vw;
-      background: rgba(22, 198, 90, 0.08); /* Green tinted */
-    }
-
-    .ambient-blob--bottom {
-      bottom: -15%;
-      left: 5%;
-      width: 40vw;
-      height: 40vw;
-      background: rgba(245, 158, 11, 0.05); /* Amber tinted */
-    }
-
-    .home-hero__layout {
-      min-height: calc(92svh - 220px);
+    .hero__layout {
       display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
       align-items: center;
-      gap: clamp(2.5rem, 5vw, 6rem);
-      position: relative;
-      z-index: 2;
+      gap: clamp(2.5rem, 5vw, 5rem);
     }
 
-    .home-hero__content {
-      position: relative;
-      z-index: 2;
-      max-width: 46rem;
-    }
-
-    .home-hero__eyebrow {
+    /* ---- Left column ---- */
+    .hero__eyebrow {
       display: inline-flex;
       align-items: center;
-      width: fit-content;
-      margin-bottom: 1.4rem;
-      padding: 0.55rem 1.15rem;
+      gap: 0.6rem;
+      margin: 0 0 1.5rem;
+      padding: 0.45rem 0.95rem;
       border: 1px solid var(--border-default);
       border-radius: 999px;
-      background: color-mix(in srgb, var(--surface-raised) 86%, transparent);
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
     }
 
-    .home-hero__title {
-      font-size: clamp(3rem, 5.8vw, 4.75rem);
-      line-height: 1.04;
-      font-weight: 800;
-      color: #0f172a;
-      letter-spacing: -0.035em;
+    .hero__dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 999px;
+      background: var(--green-500);
+      flex: none;
+    }
+
+    .hero__title {
       margin: 0;
+      font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+      font-size: clamp(2.75rem, 5vw, 4.4rem);
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.045em;
+      color: var(--ink-primary);
     }
 
-    .home-hero__title .title-accent {
-      color: var(--green-600); /* Keep original green brand accent */
+    .hero__accent {
       display: block;
-      margin-top: 0.15em;
+      color: var(--green-600);
     }
 
-    .home-hero__copy {
-      max-width: 38rem;
-      margin: 1.8rem 0 0;
-      line-height: 1.7;
-      color: #475569; /* slate-600 */
-      font-size: clamp(1.05rem, 1.1vw, 1.2rem);
+    .hero__copy {
+      max-width: 34rem;
+      margin: 1.5rem 0 0;
+      font-size: clamp(1.05rem, 1.2vw, 1.25rem);
+      line-height: 1.6;
+      color: var(--ink-secondary);
     }
 
-    .home-hero__actions {
+    .hero__actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 1.2rem;
-      margin-top: 2.2rem;
-    }
-
-    .home-hero__proof-list {
-      margin-top: 3.5rem;
-      max-width: 40rem;
-    }
-
-    .proof-list__items {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1.1rem 2rem;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .proof-list__items li {
-      display: flex;
       align-items: center;
-      gap: 0.7rem;
-      font-size: 0.95rem;
+      gap: 0.75rem 1rem;
+      margin-top: 2.25rem;
+    }
+
+    .hero__link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-left: 0.5rem;
       font-weight: 600;
-      color: #334155; /* slate-700 */
-      transition: color 200ms ease;
+      color: var(--ink-primary);
+      transition: gap 180ms var(--ease-snap);
     }
 
-    .proof-list__items li:hover {
-      color: #0f172a;
+    .hero__link:hover { gap: 0.7rem; }
+
+    .hero__proof {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      justify-content: start;
+      gap: 0 2.75rem;
+      margin: 2.25rem 0 0;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-subtle);
     }
 
-    .check-icon {
-      width: 1.1rem;
-      height: 1.1rem;
-      flex: 0 0 auto;
+    .hero__proof div { display: flex; flex-direction: column-reverse; gap: 0.25rem; }
+
+    .hero__proof dd {
+      margin: 0;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
     }
 
-    .check-icon--green {
-      color: var(--green-500);
+    .hero__proof dt {
+      font-size: 0.85rem;
+      color: var(--ink-tertiary);
     }
 
-    .check-icon--amber {
-      color: var(--amber-600);
+    /* ---- Bento grid ---- */
+    .bento {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
     }
 
-    .check-icon--rose {
-      color: var(--rose-500);
-    }
-
-    .check-icon--dark {
-      color: var(--border-strong);
-    }
-
-    .home-hero__visual {
+    .tile {
       position: relative;
-      z-index: 2;
-      height: clamp(30rem, 50vw, 42rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5rem;
+      min-height: 9.5rem;
+      margin: 0;
+      padding: 1.35rem;
+      border-radius: 1.5rem;
+      border: 1px solid transparent;
+      transition: transform 220ms var(--ease-snap), border-color 220ms ease;
+    }
+
+    a.tile:hover { transform: translateY(-3px); }
+    a.tile:hover .tile__arrow { transform: translate(2px, -2px); }
+    a.tile:focus-visible { outline: 2px solid var(--green-500); outline-offset: 3px; }
+
+    .tile__label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.72;
+    }
+
+    .tile__title {
+      display: block;
+      margin-top: 0.35rem;
+      font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+      font-size: clamp(1.15rem, 1.45vw, 1.4rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .tile__arrow {
+      position: absolute;
+      top: 1.1rem;
+      right: 1.2rem;
+      font-size: 1.15rem;
+      line-height: 1;
+      transition: transform 220ms var(--ease-snap);
+    }
+
+    .tile--photo {
+      grid-column: span 2;
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+      border-color: var(--border-subtle);
+    }
+
+    .tile--photo img {
+      display: block;
       width: 100%;
-      isolation: isolate;
+      height: auto;
+      aspect-ratio: 16 / 7.6;
+      object-fit: cover;
     }
 
-    .geometric-shapes {
+    .tile__chip {
       position: absolute;
-      inset: 0;
-      z-index: -1;
+      left: 0.9rem;
+      bottom: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #0a0a0a;
+      font-size: 0.8rem;
+      font-weight: 600;
     }
 
-    .shape-element {
-      position: absolute;
-      border-radius: 4.5rem;
-      transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    .tile--school {
+      background: var(--green-500);
+      color: #0a0a0a;
     }
 
-    /* Shape Green: Brand green rotated block */
-    .shape-green {
-      width: clamp(20rem, 32vw, 26rem);
-      height: clamp(20rem, 32vw, 26rem);
-      background: linear-gradient(135deg, var(--green-500) 0%, var(--green-600) 100%);
-      border-radius: 5rem;
-      transform: rotate(-12deg);
-      left: 2%;
-      top: 22%;
-      z-index: 2;
-      box-shadow: 0 20px 50px rgba(22, 198, 90, 0.25);
+    .tile--build {
+      background: var(--ink-primary);
+      color: var(--surface-base);
     }
 
-    /* Shape Dark: Brand dark / charcoal rotated block */
-    .shape-dark {
-      width: clamp(24rem, 38vw, 31rem);
-      height: clamp(24rem, 38vw, 31rem);
-      background: linear-gradient(135deg, #0a0a0a 0%, #1e1e1e 100%);
-      border-radius: 6rem;
-      transform: rotate(15deg);
-      right: -10%;
-      top: 8%;
-      z-index: 1;
-      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
+    .tile--teams {
+      grid-column: span 2;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 1rem;
+      min-height: 0;
+      padding-right: 3.25rem;
+      background: var(--surface-raised);
+      border-color: var(--border-subtle);
+      color: var(--ink-primary);
     }
 
-    /* Shape Amber: Brand amber highlighting shape */
-    .shape-amber {
-      width: clamp(12rem, 20vw, 17rem);
-      height: clamp(12rem, 20vw, 17rem);
-      background: linear-gradient(135deg, var(--amber-400) 0%, var(--amber-600) 100%);
-      border-radius: 3.5rem;
-      transform: rotate(-38deg);
-      left: 20%;
-      top: -2%;
-      z-index: 3;
-      opacity: 0.8;
-      box-shadow: 0 15px 35px rgba(245, 158, 11, 0.2);
+    .tile--teams:hover { border-color: var(--border-default); }
+
+    .tile--teams .tile__arrow { top: 50%; margin-top: -0.6rem; }
+
+    .tile__mark {
+      flex: none;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 0.8rem;
+      background: var(--amber-400);
     }
 
-    /* Bottom swoosh wave style brand charcoal element */
-    .shape-wave {
-      bottom: -6%;
-      right: -25%;
-      width: clamp(28rem, 42vw, 35rem);
-      height: clamp(14rem, 24vw, 18rem);
-      background: linear-gradient(180deg, #161616 0%, #0a0a0a 100%);
-      border-radius: 50% 50% 0 0 / 80% 80% 0 0;
-      transform: rotate(-4deg);
-      z-index: 3;
-      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.15);
-    }
+      .nowrap { white-space: nowrap; }
 
-    .home-hero__person {
-      position: absolute;
-      top: -24%;
-      bottom: -15%;
-      right: -10%;
-      width: 120%;
-      height: 138%;
-      object-fit: contain;
-      z-index: 4;
-      filter: drop-shadow(0 20px 40px rgba(15, 23, 42, 0.22));
-      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-      transform-origin: bottom center;
-    }
+    :host-context(.dark) .hero__accent { color: #5ee49a; }
 
-    .home-hero__visual:hover .home-hero__person {
-      transform: translateY(-5px) scale(1.03);
-    }
-
-    .home-hero__visual:hover .shape-green {
-      transform: rotate(-16deg) translate(-5px, 5px);
-    }
-
-    .home-hero__visual:hover .shape-dark {
-      transform: rotate(18deg) translate(5px, -5px);
-    }
-
-    /* Subtle float animation for the cutout woman */
-    .animate-float {
-      animation: floatEffect 6s ease-in-out infinite;
-    }
-
-    @keyframes floatEffect {
-      0%, 100% {
-        transform: translateY(0);
-      }
-      50% {
-        transform: translateY(-8px);
-      }
-    }
-
-    /* Dark Mode Styling Integration */
-    :host-context(.dark) .home-hero__title {
-      color: #f8fafc;
-    }
-
-    :host-context(.dark) .home-hero__title .title-accent {
-      color: #7df3b2; /* Keep dark mode green brand accent */
-    }
-
-    :host-context(.dark) .home-hero__copy {
-      color: #94a3b8; /* slate-400 */
-    }
-
-    :host-context(.dark) .proof-list__items li {
-      color: #94a3b8;
-    }
-
-    :host-context(.dark) .proof-list__items li:hover {
-      color: #f1f5f9;
-    }
-
-    :host-context(.dark) .check-icon--dark {
-      color: rgba(255, 255, 255, 0.2);
-    }
-
-    /* Responsive adjustments */
+    /* ---- Responsive ---- */
     @media (max-width: 1100px) {
-      .home-hero__layout {
-        grid-template-columns: 1fr;
-        gap: 3.5rem;
-      }
-
-      .home-hero__content {
-        max-width: 48rem;
-        text-align: center;
-        margin-inline: auto;
-      }
-
-      .home-hero__eyebrow {
-        margin-inline: auto;
-      }
-
-      .home-hero__copy {
-        margin-inline: auto;
-      }
-
-      .home-hero__actions {
-        justify-content: center;
-      }
-
-      .home-hero__proof-list {
-        margin-inline: auto;
-      }
-
-      .proof-list__items {
-        justify-content: center;
-      }
-
-      .home-hero__visual {
-        max-width: 44rem;
-        margin-inline: auto;
-        height: clamp(26rem, 58vw, 36rem);
-      }
-
-      .shape-green {
-        left: 5%;
-      }
-
-      .shape-dark {
-        right: -5%;
-      }
+      .hero__layout { grid-template-columns: 1fr; }
+      .bento { max-width: 44rem; }
     }
 
-    @media (max-width: 768px) {
-      .home-hero {
-        padding-block-start: 118px;
-        padding-block-end: 60px;
-      }
+    @media (max-width: 640px) {
+      .hero { padding-block: 112px 56px; }
+      .hero__actions { flex-direction: column; align-items: stretch; }
+      .hero__link { margin: 0.25rem 0 0; justify-content: center; }
+      .hero__proof { gap: 0 1.5rem; }
+      .hero__proof dd { font-size: 1.5rem; }
+      .tile { min-height: 9rem; padding: 1.1rem; border-radius: 1.25rem; }
+      .tile__title { font-size: 1.05rem; }
+      .tile--photo { padding: 0; min-height: 0; }
+    }
 
-      .home-hero__layout {
-        min-height: 0;
-        gap: 2.5rem;
-      }
-
-      .home-hero__actions {
-        flex-direction: column;
-      }
-
-      .home-hero__actions a {
-        width: 100%;
-      }
-
-      .proof-list__items {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-      }
-
-      .home-hero__visual {
-        height: 25rem;
-      }
-
-      .shape-green {
-        width: 18rem;
-        height: 18rem;
-        border-radius: 3.5rem;
-      }
-
-      .shape-dark {
-        width: 20rem;
-        height: 20rem;
-        border-radius: 4rem;
-      }
-
-      .shape-wave {
-        width: 25rem;
-        height: 12rem;
-      }
-
-      .home-hero__person {
-        width: 95%;
-        height: 95%;
-      }
+    @media (prefers-reduced-motion: reduce) {
+      .tile, .tile__arrow, .hero__link { transition: none; }
+      a.tile:hover { transform: none; }
     }
   `],
 })
-export class HomeHeroComponent {}
+export class HomeHeroComponent {
+  readonly proof = [SITE_STATS.learnersTrained, SITE_STATS.clientSatisfaction, SITE_STATS.projectsDelivered];
+}

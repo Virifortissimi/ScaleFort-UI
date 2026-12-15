@@ -28,7 +28,7 @@ import { ToastService } from '../../core/services/toast.service';
               <span class="dashboard-chip" [class.dashboard-chip--success]="profile()?.twoFactorEnabled">
                 {{ profile()?.twoFactorEnabled ? '2FA enabled' : '2FA available' }}
               </span>
-              <span class="dashboard-chip">{{ loading() ? 'Syncing data...' : 'Dashboard ready' }}</span>
+              @if (loading()) { <span class="dashboard-chip">Syncing data...</span> }
             </div>
           </div>
 
@@ -51,14 +51,14 @@ import { ToastService } from '../../core/services/toast.service';
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
           <article class="card-base dashboard-stat-card">
-            <p class="dashboard-stat-card__label">Clicks</p>
-            <p class="dashboard-stat-card__value">{{ loading() ? '...' : stats().clicks }}</p>
-            <p class="dashboard-stat-card__meta">People who have visited through your link.</p>
+            <p class="dashboard-stat-card__label">Referrals</p>
+            <p class="dashboard-stat-card__value">{{ loading() ? '...' : stats().conversions }}</p>
+            <p class="dashboard-stat-card__meta">Learners who paid using your referral code.</p>
           </article>
           <article class="card-base dashboard-stat-card">
-            <p class="dashboard-stat-card__label">Conversions</p>
-            <p class="dashboard-stat-card__value">{{ loading() ? '...' : stats().conversions }}</p>
-            <p class="dashboard-stat-card__meta">Successful enrollments credited to you.</p>
+            <p class="dashboard-stat-card__label">Your referral code</p>
+            <p class="dashboard-stat-card__value">{{ loading() ? '...' : (stats().referralId || '—') }}</p>
+            <p class="dashboard-stat-card__meta">Share it, or use the referral link above.</p>
           </article>
           <article class="card-base dashboard-stat-card dashboard-stat-card--earnings">
             <p class="dashboard-stat-card__label">Earnings</p>
@@ -226,7 +226,7 @@ import { ToastService } from '../../core/services/toast.service';
                   </div>
 
                   <div class="flex flex-wrap gap-3">
-                    <button type="submit" class="btn-primary" [disabled]="profileForm.invalid || profileSaving() || profileLoading()">
+                    <button type="submit" class="btn-primary" [disabled]="profileSaving() || profileLoading()">
                       {{ profileSaving() ? 'Saving details...' : 'Save details' }}
                     </button>
                     <button type="button" class="btn-secondary" (click)="cancelProfileEditor()" [disabled]="profileSaving()">
@@ -279,7 +279,7 @@ import { ToastService } from '../../core/services/toast.service';
                   </div>
 
                   <div class="flex flex-wrap gap-3">
-                    <button type="submit" class="btn-primary" [disabled]="passwordForm.invalid || passwordSaving()">
+                    <button type="submit" class="btn-primary" [disabled]="passwordSaving()">
                       {{ passwordSaving() ? 'Updating password...' : 'Change password' }}
                     </button>
                     <button type="button" class="btn-secondary" (click)="cancelPasswordEditor()" [disabled]="passwordSaving()">
@@ -330,7 +330,7 @@ import { ToastService } from '../../core/services/toast.service';
                   <p class="text-sm text-text-muted">Your current email stays active until you confirm the link sent to the new one.</p>
 
                   <div class="flex flex-wrap gap-3">
-                    <button type="submit" class="btn-primary" [disabled]="emailForm.invalid || emailSaving()">
+                    <button type="submit" class="btn-primary" [disabled]="emailSaving()">
                       {{ emailSaving() ? 'Sending confirmation...' : 'Send confirmation link' }}
                     </button>
                     <button type="button" class="btn-secondary" (click)="cancelEmailEditor()" [disabled]="emailSaving()">
@@ -512,7 +512,7 @@ import { ToastService } from '../../core/services/toast.service';
                     </div>
 
                     <div class="flex flex-wrap gap-3">
-                      <button type="submit" class="btn-primary" [disabled]="payoutForm.invalid || payoutSubmitting()">
+                      <button type="submit" class="btn-primary" [disabled]="payoutSubmitting()">
                         {{ payoutSubmitting() ? 'Sending request...' : 'Submit payout request' }}
                       </button>
                       <button type="button" class="btn-secondary" (click)="cancelPayoutEditor()" [disabled]="payoutSubmitting()">
@@ -600,17 +600,11 @@ import { ToastService } from '../../core/services/toast.service';
   `,
   styles: [`
     .affiliate-dashboard-shell {
-      background:
-        radial-gradient(circle at top left, rgba(34, 197, 94, 0.08), transparent 26%),
-        radial-gradient(circle at top right, rgba(251, 191, 36, 0.1), transparent 22%),
-        linear-gradient(180deg, rgba(248, 250, 252, 1) 0%, rgba(255, 255, 255, 1) 45%, rgba(244, 247, 245, 1) 100%);
+      background: #f8fafc;
     }
 
     :host-context(.dark) .affiliate-dashboard-shell {
-      background:
-        radial-gradient(circle at top left, rgba(34, 197, 94, 0.14), transparent 26%),
-        radial-gradient(circle at top right, rgba(251, 191, 36, 0.08), transparent 22%),
-        linear-gradient(180deg, rgba(12, 16, 14, 1) 0%, rgba(15, 20, 18, 1) 48%, rgba(10, 13, 12, 1) 100%);
+      background: #0c100e;
     }
 
     .dashboard-hero {
@@ -696,7 +690,7 @@ import { ToastService } from '../../core/services/toast.service';
     .dashboard-hero__link-card {
       padding: 1.35rem;
       border-radius: 24px;
-      background: linear-gradient(160deg, rgba(15, 23, 42, 0.98), rgba(21, 128, 61, 0.88));
+      background: #0a0a0a;
       color: white;
     }
 
@@ -741,11 +735,11 @@ import { ToastService } from '../../core/services/toast.service';
     }
 
     .dashboard-stat-card--earnings {
-      background: linear-gradient(160deg, rgba(34, 197, 94, 0.12), rgba(255, 255, 255, 0.96));
+      background: rgba(34, 197, 94, 0.12);
     }
 
     :host-context(.dark) .dashboard-stat-card--earnings {
-      background: linear-gradient(160deg, rgba(34, 197, 94, 0.16), rgba(255, 255, 255, 0.04));
+      background: rgba(34, 197, 94, 0.16);
     }
 
     .dashboard-stat-card__label,
@@ -777,11 +771,11 @@ import { ToastService } from '../../core/services/toast.service';
     }
 
     .dashboard-card--feature {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(245, 250, 247, 0.94));
+      background: rgba(255, 255, 255, 0.94);
     }
 
     .dashboard-card--payout {
-      background: linear-gradient(180deg, rgba(240, 253, 244, 0.9), rgba(255, 255, 255, 0.95));
+      background: rgba(240, 253, 244, 0.9);
     }
 
     :host-context(.dark) .dashboard-card--feature,
@@ -928,7 +922,7 @@ import { ToastService } from '../../core/services/toast.service';
 
     .dashboard-settings-tab--active {
       border-color: rgba(34, 197, 94, 0.3);
-      background: linear-gradient(180deg, rgba(240, 253, 244, 0.98), rgba(255, 255, 255, 0.96));
+      background: rgba(240, 253, 244, 0.98);
       box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.08);
     }
 
@@ -1087,7 +1081,7 @@ export class AffiliateComponent implements OnInit, OnDestroy {
     }),
     payoutMethod: this.fb.nonNullable.control('Bank Transfer', {
       validators: [Validators.required],
-      updateOn: 'blur',
+      updateOn: 'change',
     }),
     bankCode: this.fb.nonNullable.control('', {
       validators: [Validators.maxLength(20)],

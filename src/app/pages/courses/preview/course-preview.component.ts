@@ -1,9 +1,13 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ApiService } from '../../../core/services/api.service';
+import { TECH_SCHOOL_PRICE_NGN } from '../../../shared/data/tracks.data';
 import { AnimateOnScrollDirective } from '../../../shared/directives/animate-on-scroll.directive';
 
 const PREVIEW_KEY_PREFIX = 'scalefort_preview_token_';
+const FEE = `NGN ${TECH_SCHOOL_PRICE_NGN.toLocaleString('en-NG')} + VAT`;
 
 interface SampleLesson {
   number: number;
@@ -28,14 +32,14 @@ interface TrackData {
 
 const TRACK_DATA: Record<string, TrackData> = {
   'frontend-development': {
-    label: 'Frontend Development',
+    label: 'Frontend Engineering',
     color: 'rose',
     icon: '🎨',
     subtitle: 'Master React, modern JavaScript, and responsive design to build beautiful, high-performance web applications.',
     stats: [
-      { label: 'Duration', value: '12 Weeks' },
+      { label: 'Duration', value: '6 Months' },
       { label: 'Level', value: 'Beginner' },
-      { label: 'Fee', value: '$200' },
+      { label: 'Fee', value: FEE },
       { label: 'Format', value: 'Online, Live' },
     ],
     sampleLessons: [
@@ -53,41 +57,15 @@ const TRACK_DATA: Record<string, TrackData> = {
     outcomes: ['Build responsive SPAs', 'Component-driven architecture', 'Performance optimization', 'Career-ready portfolio'],
     coursePath: '/courses/frontend',
   },
-  'python-programming': {
-    label: 'Python Programming',
-    color: 'green',
-    icon: '🐍',
-    subtitle: 'Learn Python from fundamentals to advanced concepts, building real-world applications and automations.',
-    stats: [
-      { label: 'Duration', value: '12 Weeks' },
-      { label: 'Level', value: 'Beginner' },
-      { label: 'Fee', value: '$200' },
-      { label: 'Format', value: 'Online, Live' },
-    ],
-    sampleLessons: [
-      { number: 1, title: 'Python Setup & First Script', duration: '40 min', topics: ['Installing Python 3', 'Running your first script', 'Variables & print()'], free: true },
-      { number: 2, title: 'Control Flow & Functions', duration: '55 min', topics: ['If/else statements', 'Loops & iteration', 'Writing reusable functions'], free: true },
-      { number: 3, title: 'Data Structures Deep-Dive', duration: '60 min', topics: ['Lists, tuples, dicts', 'List comprehensions', 'Working with JSON'], free: false },
-      { number: 4, title: 'OOP & Classes', duration: '65 min', topics: ['Classes & objects', 'Inheritance & polymorphism', 'Magic methods'], free: false },
-    ],
-    modules: [
-      { title: 'Python Fundamentals', description: 'Variables, data types, control flow, and functions', icon: '📦' },
-      { title: 'OOP & Data Structures', description: 'Classes, inheritance, lists, dicts, and algorithms', icon: '🧱' },
-      { title: 'Web & Automation', description: 'Django/Flask, REST APIs, and scripting', icon: '🌐' },
-    ],
-    tools: ['PyCharm', 'Python 3', 'Django', 'Flask', 'Git', 'PostgreSQL'],
-    outcomes: ['Backend development', 'Automation scripting', 'Data processing', 'API development'],
-    coursePath: '/courses/python',
-  },
   'backend-development-net': {
-    label: '.NET Development',
+    label: '.NET Engineering',
     color: 'violet',
     icon: '🔷',
     subtitle: 'Build enterprise-grade applications with C# and the .NET ecosystem, from APIs to full-stack solutions.',
     stats: [
-      { label: 'Duration', value: '16 Weeks' },
-      { label: 'Level', value: 'Intermediate' },
-      { label: 'Fee', value: '$200' },
+      { label: 'Duration', value: '6 Months' },
+      { label: 'Level', value: 'Beginner' },
+      { label: 'Fee', value: FEE },
       { label: 'Format', value: 'Online, Live' },
     ],
     sampleLessons: [
@@ -105,57 +83,31 @@ const TRACK_DATA: Record<string, TrackData> = {
     outcomes: ['Enterprise APIs', 'Database design', 'Cloud deployment', 'Full-stack .NET'],
     coursePath: '/courses/dotnet',
   },
-  'data-analysis': {
-    label: 'Data Analysis',
-    color: 'amber',
-    icon: '📊',
-    subtitle: 'Transform raw data into actionable insights using Python, SQL, and modern visualization tools.',
-    stats: [
-      { label: 'Duration', value: '10 Weeks' },
-      { label: 'Level', value: 'Beginner' },
-      { label: 'Fee', value: '$200' },
-      { label: 'Format', value: 'Online, Live' },
-    ],
-    sampleLessons: [
-      { number: 1, title: 'The Data Analysis Workflow', duration: '40 min', topics: ['What data analysts do', 'Data lifecycle', 'Setting up Jupyter'], free: true },
-      { number: 2, title: 'Working with Pandas', duration: '55 min', topics: ['DataFrames & Series', 'Filtering & grouping', 'Handling missing data'], free: true },
-      { number: 3, title: 'SQL for Analysts', duration: '50 min', topics: ['SELECT & JOINs', 'Aggregation functions', 'Subqueries'], free: false },
-      { number: 4, title: 'Data Visualization', duration: '60 min', topics: ['Matplotlib basics', 'Seaborn for stats', 'Dashboard design'], free: false },
-    ],
-    modules: [
-      { title: 'Data Foundations', description: 'Statistics, data types, and data cleaning', icon: '🧮' },
-      { title: 'Python for Data', description: 'Pandas, NumPy, and data wrangling', icon: '🐍' },
-      { title: 'Visualization & BI', description: 'Matplotlib, Power BI, and storytelling with data', icon: '📈' },
-    ],
-    tools: ['Jupyter', 'Python', 'Pandas', 'Power BI', 'SQL', 'Excel'],
-    outcomes: ['Data-driven decisions', 'Dashboard creation', 'Statistical analysis', 'Business intelligence'],
-    coursePath: '/courses/data-analyst',
-  },
-  'cloud-computing': {
-    label: 'Cloud Computing',
+  'coding-with-ai': {
+    label: 'Coding with AI',
     color: 'green',
-    icon: '☁️',
-    subtitle: 'Design, deploy, and manage cloud infrastructure on AWS, Azure, and GCP with industry-standard practices.',
+    icon: '🤖',
+    subtitle: 'Learn to plan, build, test and ship real software with AI coding assistants and LLM APIs.',
     stats: [
-      { label: 'Duration', value: '14 Weeks' },
-      { label: 'Level', value: 'Intermediate' },
-      { label: 'Fee', value: '$350' },
+      { label: 'Duration', value: '6 Months' },
+      { label: 'Level', value: 'Beginner' },
+      { label: 'Fee', value: FEE },
       { label: 'Format', value: 'Online, Live' },
     ],
     sampleLessons: [
-      { number: 1, title: 'Cloud Computing Fundamentals', duration: '45 min', topics: ['IaaS vs PaaS vs SaaS', 'Cloud economics', 'Shared responsibility'], free: true },
-      { number: 2, title: 'Your First AWS Deployment', duration: '60 min', topics: ['EC2 instances', 'Security groups', 'Elastic IPs'], free: true },
-      { number: 3, title: 'Docker & Containers', duration: '55 min', topics: ['Dockerfiles', 'Container images', 'Docker Compose'], free: false },
-      { number: 4, title: 'Infrastructure as Code', duration: '65 min', topics: ['Terraform basics', 'HCL syntax', 'State management'], free: false },
+      { number: 1, title: 'How AI Coding Assistants Work', duration: '45 min', topics: ['What an LLM is (and is not)', 'Tokens and context', 'Where assistants fail'], free: true },
+      { number: 2, title: 'Your First AI-Paired Project', duration: '60 min', topics: ['Writing a clear spec', 'Iterating with the assistant', 'Reading generated code'], free: true },
+      { number: 3, title: 'Testing AI-Written Code', duration: '55 min', topics: ['Unit tests first', 'Debugging with the assistant', 'Code review checklists'], free: false },
+      { number: 4, title: 'Building on an LLM API', duration: '70 min', topics: ['API keys and requests', 'Prompting for structured output', 'Handling errors and cost'], free: false },
     ],
     modules: [
-      { title: 'Cloud Foundations', description: 'IaaS, PaaS, SaaS, and cloud architecture', icon: '🏛️' },
-      { title: 'AWS & Azure', description: 'EC2, S3, Lambda, VMs, and managed services', icon: '🔧' },
-      { title: 'DevOps & CI/CD', description: 'Docker, Kubernetes, Terraform, and pipelines', icon: '🚀' },
+      { title: 'Foundations', description: 'Programming basics, Git, and reading code you did not write', icon: '🧱' },
+      { title: 'AI Pair Programming', description: 'Planning, generating, refactoring and reviewing with AI', icon: '🤝' },
+      { title: 'Building with LLM APIs', description: 'Tool use, retrieval, and shipping AI features safely', icon: '🚀' },
     ],
-    tools: ['AWS', 'Azure', 'Docker', 'Kubernetes', 'Terraform', 'Linux'],
-    outcomes: ['Cloud architecture', 'Infrastructure as Code', 'Container orchestration', 'Cloud certifications'],
-    coursePath: '/courses/cloud-computing',
+    tools: ['VS Code', 'Claude', 'GitHub Copilot', 'Python', 'JavaScript', 'Git'],
+    outcomes: ['Ship projects faster with AI', 'Verify and test AI output', 'Build LLM-powered features', 'Career-ready portfolio'],
+    coursePath: '/courses/coding-with-ai',
   },
 };
 
@@ -165,9 +117,9 @@ const DEFAULT_TRACK: TrackData = {
   icon: '🎓',
   subtitle: 'Explore a guided preview of our tech curriculum and discover the path that fits your career goals.',
   stats: [
-    { label: 'Duration', value: '12 Weeks' },
+    { label: 'Duration', value: '6 Months' },
     { label: 'Level', value: 'Beginner' },
-    { label: 'Fee', value: '$200' },
+    { label: 'Fee', value: FEE },
     { label: 'Format', value: 'Online, Live' },
   ],
   sampleLessons: [
@@ -194,8 +146,6 @@ const DEFAULT_TRACK: TrackData = {
   template: `
     <!-- ═══════════ HERO (compact) ═══════════ -->
     <section class="pt-16 pb-8 bg-bg-white relative overflow-hidden">
-      <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-green-500/5 blur-[120px] rounded-full -mr-40 -mt-40"></div>
-      <div class="absolute bottom-0 left-0 w-[300px] h-[300px] bg-violet-500/5 blur-[100px] rounded-full -ml-24 -mb-24"></div>
 
       <div class="container-base max-w-5xl">
         <header class="text-center" appAnimateOnScroll animateVariant="blur-up">
@@ -312,7 +262,7 @@ const DEFAULT_TRACK: TrackData = {
 
             <!-- Right: Form -->
             <div class="lg:col-span-3" appAnimateOnScroll animateVariant="right" [animateDelay]="200">
-              <div class="card-base border-green-100 bg-gradient-to-br from-green-50/30 to-bg-white">
+              <div class="card-base border-green-100 bg-green-50/40">
                 <div class="flex items-center gap-3 mb-5">
                   <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center text-lg">
                     {{ trackData().icon }}
@@ -330,14 +280,19 @@ const DEFAULT_TRACK: TrackData = {
                     type="email"
                     class="flex-1 px-4 py-3 rounded-[14px] border border-border-base placeholder:text-text-disabled text-sm"
                     placeholder="you@example.com"
+                    aria-label="Email address"
+                    [attr.aria-invalid]="form.controls.email.invalid && form.controls.email.touched"
                   />
-                  <button type="submit" class="btn-primary whitespace-nowrap" [disabled]="form.invalid">
+                  <button type="submit" class="btn-primary whitespace-nowrap">
                     Unlock Preview →
                   </button>
                 </form>
+                @if (form.controls.email.invalid && form.controls.email.touched) {
+                  <p class="text-xs text-error mt-2" role="alert">Please enter a valid email address.</p>
+                }
 
                 <p class="text-[11px] text-text-muted mt-3">
-                  No payment required. We'll only use your email to send course updates.
+                  No payment required. We'll add you to our course-updates newsletter; unsubscribe anytime.
                 </p>
               </div>
             </div>
@@ -420,14 +375,14 @@ const DEFAULT_TRACK: TrackData = {
         <div
           appAnimateOnScroll
           animateVariant="blur-up"
-          class="card-base bg-gradient-to-br from-green-50 to-bg-white border-green-100 text-center py-10"
+          class="card-base bg-green-50 border-green-100 text-center py-10"
         >
           <h2 class="type-h3 text-text-primary mb-2">Ready to Start Learning?</h2>
           <p class="text-sm text-text-muted mb-6 max-w-md mx-auto">
             The preview is just the beginning. Apply now to join our next cohort and get the full programme experience.
           </p>
           <div class="flex flex-wrap items-center justify-center gap-3">
-            <a routerLink="/tech-school/apply" class="btn-primary no-underline">Apply Now</a>
+            <a routerLink="/tech-school/apply" [queryParams]="applyParams()" class="btn-primary no-underline">Apply Now</a>
             <a [routerLink]="trackData().coursePath" class="btn-secondary no-underline">View Full Course</a>
           </div>
         </div>
@@ -435,9 +390,11 @@ const DEFAULT_TRACK: TrackData = {
     </section>
   `,
 })
-export class CoursePreviewComponent implements OnInit {
+export class CoursePreviewComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
+  private readonly api = inject(ApiService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly track = signal('general');
   readonly hasAccess = signal(false);
@@ -445,12 +402,15 @@ export class CoursePreviewComponent implements OnInit {
   readonly form = this.fb.nonNullable.group({
     email: this.fb.nonNullable.control('', {
       validators: [Validators.required, Validators.email],
-      updateOn: 'blur',
     }),
   });
 
   readonly trackData = computed(() => TRACK_DATA[this.track()] ?? DEFAULT_TRACK);
   readonly title = computed(() => `Preview: ${this.trackData().label}`);
+  readonly applyParams = computed(() => {
+    const label = this.trackData().label;
+    return label === DEFAULT_TRACK.label ? {} : { track: label };
+  });
 
   readonly trustSignals = ['100% Free', 'No Credit Card', 'Instant Access', 'Self-Paced'];
 
@@ -461,12 +421,13 @@ export class CoursePreviewComponent implements OnInit {
     { icon: '🤝', title: 'Community', subtitle: 'Network of African tech professionals.' },
   ];
 
-  ngOnInit(): void {
-    const track = this.route.snapshot.paramMap.get('track') ?? 'general';
-    this.track.set(track);
-
-    const token = localStorage.getItem(`${PREVIEW_KEY_PREFIX}${track}`);
-    this.hasAccess.set(Boolean(token));
+  constructor() {
+    // paramMap (not snapshot) so moving between previews updates the page.
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const track = params.get('track') ?? 'general';
+      this.track.set(track);
+      this.hasAccess.set(this.readAccess(track));
+    });
   }
 
   unlock(): void {
@@ -475,8 +436,22 @@ export class CoursePreviewComponent implements OnInit {
       return;
     }
 
-    const token = btoa(`${this.form.controls.email.value}:${Date.now()}`);
-    localStorage.setItem(`${PREVIEW_KEY_PREFIX}${this.track()}`, token);
+    const email = this.form.controls.email.value.trim();
+    // Subscribe them to course updates (as the form promises); preview access does not wait on the API.
+    this.api.submitNewsletter({ email }).subscribe({ error: () => undefined });
+    try {
+      localStorage.setItem(`${PREVIEW_KEY_PREFIX}${this.track()}`, String(Date.now()));
+    } catch {
+      // Storage unavailable (private mode): access still granted for this visit.
+    }
     this.hasAccess.set(true);
+  }
+
+  private readAccess(track: string): boolean {
+    try {
+      return Boolean(localStorage.getItem(`${PREVIEW_KEY_PREFIX}${track}`));
+    } catch {
+      return false;
+    }
   }
 }

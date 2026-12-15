@@ -1,10 +1,15 @@
-import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgClass } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scroll.directive';
 import { CohortCountdownComponent } from '../../shared/components/cohort-countdown.component';
 import { SchemaService } from '../../core/services/schema.service';
+import { RouterLink } from '@angular/router';
+import { nigerianPhoneValidator } from '../../shared/validators/phone';
+import { apiErrorMessage } from '../../shared/utils/api-error';
+
+import { CAMP_START_ISO, CAMP_START_LABEL, isCampRegistrationOpen } from '../../shared/data/tech-camp.data';
 import { ApiService, FutureCreatorsTechCampPayload } from '../../core/services/api.service';
 import { ToastService } from '../../core/services/toast.service';
 
@@ -25,7 +30,7 @@ interface CampDetail {
 @Component({
   selector: 'app-future-creators-tech-camp',
   standalone: true,
-  imports: [ReactiveFormsModule, NgClass, AnimateOnScrollDirective, CohortCountdownComponent],
+  imports: [ReactiveFormsModule, NgClass, AnimateOnScrollDirective, CohortCountdownComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="camp-hero section-hero relative overflow-hidden">
@@ -40,7 +45,7 @@ interface CampDetail {
         <!-- Hero Left Column Content -->
         <div appAnimateOnScroll class="text-center lg:text-left relative z-[2]">
           <p class="camp-eyebrow overline animate-fade-in">
-            Maiden Edition Starts August 3, 2026
+            @if (registrationOpen) { Maiden Edition Starts {{ startLabel }} } @else { Maiden edition held {{ startLabel }} &middot; next edition coming soon }
           </p>
           <h1 class="camp-title type-display-xl mb-6">
             Future Creators <span class="accent-title">Tech Camp</span>
@@ -50,15 +55,13 @@ interface CampDetail {
           </p>
 
           <div class="mb-8 flex justify-center lg:justify-start">
-            <app-cohort-countdown
-              nextCohortDate="2026-08-03T09:00:00+01:00"
-              label="Camp starts in"
-              scarcityLabel="Limited slots available"
-            />
+            @if (registrationOpen) {
+              <app-cohort-countdown [nextCohortDate]="startIso" label="Camp starts in" scarcityLabel="Limited slots available" />
+            }
           </div>
 
           <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-            <button type="button" (click)="scrollToSection('register')" class="btn-primary-camp">Register Now</button>
+            <button type="button" (click)="scrollToSection('register')" class="btn-primary-camp">{{ registrationOpen ? 'Register Now' : 'Join the waitlist' }}</button>
             <button type="button" (click)="scrollToSection('themes')" class="btn-secondary-camp">View Camp Themes</button>
           </div>
 
@@ -161,25 +164,26 @@ interface CampDetail {
           <!-- Redesigned Pricing Ticket -->
           <aside class="registration-ticket glass-card">
             <div class="ticket-header">
-              <p class="ticket-overline">Limited Slots Available</p>
-              <h2 class="ticket-title">Secure a Spot</h2>
+              <p class="ticket-overline">{{ registrationOpen ? 'Limited Slots Available' : 'Maiden edition' }}</p>
+              <h2 class="ticket-title">{{ registrationOpen ? 'Secure a Spot' : 'Camp details' }}</h2>
             </div>
             
             <div class="ticket-price-wrapper">
               <span class="currency-tag">NGN</span>
               <span class="price-value">{{ formatAmount(campPrice) }}</span>
+              <span class="currency-tag">+ VAT</span>
             </div>
             
-            <p class="ticket-description">
-              Complete the form and continue to Paystack checkout. Zoom access details will be shared after payment confirmation.
-            </p>
+            @if (registrationOpen) {
+              <p class="ticket-description">
+                Complete the form and continue to Paystack checkout. Zoom access details will be shared after payment confirmation.
+              </p>
+            }
             
             <div class="mb-6">
-              <app-cohort-countdown
-                nextCohortDate="2026-08-03T09:00:00+01:00"
-                label="Camp starts in"
-                scarcityLabel="Limited slots available"
-              />
+              @if (registrationOpen) {
+                <app-cohort-countdown [nextCohortDate]="startIso" label="Camp starts in" scarcityLabel="Limited slots available" />
+              }
             </div>
             
             <div class="ticket-divider"></div>
@@ -191,16 +195,28 @@ interface CampDetail {
               </div>
               <div>
                 <dt>Price</dt>
-                <dd>NGN {{ formatAmount(campPrice) }}</dd>
+                <dd>NGN {{ formatAmount(campPrice) }} + VAT</dd>
               </div>
               <div>
                 <dt>Starts</dt>
-                <dd>August 3, 2026</dd>
+                <dd>{{ startLabel }}</dd>
               </div>
             </dl>
           </aside>
 
           <!-- Dynamic Form Card -->
+          @if (!registrationOpen) {
+            <div class="form-card glass-card flex flex-col justify-center gap-4 text-center" role="status">
+              <h3 class="type-h3 m-0">Registration for this edition has closed</h3>
+              <p class="m-0">
+                Thank you to every family who joined the maiden edition. Tell us you are interested and we will reach out as soon as
+                dates for the next Future Creators Tech Camp are confirmed.
+              </p>
+              <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <a routerLink="/contact" class="btn-submit-camp no-underline">Notify me about the next edition</a>
+              </div>
+            </div>
+          } @else {
           <form [formGroup]="form" (ngSubmit)="submit()" class="form-card glass-card grid grid-cols-1 md:grid-cols-2 gap-6" novalidate>
             <div class="md:col-span-2">
               <label for="parentName" class="form-label">Parent or Guardian Name</label>
@@ -222,7 +238,7 @@ interface CampDetail {
               <label for="phone" class="form-label">Phone Number</label>
               <input id="phone" type="tel" formControlName="phone" class="form-input" placeholder="e.g. 08012345678" />
               @if (isInvalid('phone')) {
-                <p class="form-error-msg" role="alert">Enter a valid Nigerian phone number.</p>
+                <p class="form-error-msg" role="alert">Enter a valid Nigerian mobile number, e.g. 0803 123 4567.</p>
               }
             </div>
 
@@ -261,20 +277,21 @@ interface CampDetail {
             }
 
             <div class="md:col-span-2 ticket-footer-block">
-              <p class="ticket-footer-text">Pay securely with Paystack: NGN {{ formatAmount(campPrice) }}.</p>
-              <button type="submit" [disabled]="form.invalid || loading()" [attr.aria-busy]="loading()" class="btn-submit-camp">
+              <p class="ticket-footer-text">Pay securely with Paystack: NGN {{ formatAmount(campPrice) }} + 7.5% VAT.</p>
+              <button type="submit" [disabled]="loading()" [attr.aria-busy]="loading()" class="btn-submit-camp">
                 {{ loading() ? 'Preparing Payment...' : 'Submit & Pay' }}
               </button>
             </div>
           </form>
+          }
         </div>
       </div>
     </section>
 
     <!-- Paystack Checkout Overlay -->
     @if (paymentModalOpen() && paymentIframeUrl()) {
-      <div class="camp-payment-overlay animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="camp-payment-title">
-        <div class="camp-payment-dialog glass-card animate-slide-up" [style.top.px]="paymentDialogTop()" [style.left.px]="paymentDialogLeft()">
+      <div class="camp-payment-overlay animate-fade-in" (click)="onOverlayClick($event)">
+        <div class="camp-payment-dialog glass-card animate-slide-up" role="dialog" aria-modal="true" aria-labelledby="camp-payment-title" tabindex="-1">
           <div class="camp-payment-header">
             <h3 id="camp-payment-title" class="text-base font-bold text-text-primary m-0">Pay with Paystack</h3>
             <div class="flex items-center gap-3">
@@ -308,7 +325,7 @@ interface CampDetail {
       min-height: 90svh;
       padding-block-start: 140px;
       padding-block-end: 80px;
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      background: #ffffff;
       position: relative;
     }
 
@@ -325,6 +342,7 @@ interface CampDetail {
       border-radius: 50%;
       filter: blur(130px);
       opacity: 0.5;
+      display: none; /* flat design: no glow blobs */
     }
 
     .blob-green {
@@ -394,7 +412,7 @@ interface CampDetail {
 
     .camp-title .accent-title {
       color: var(--green-600);
-      background: linear-gradient(135deg, var(--green-600) 0%, var(--green-500) 100%);
+      background: var(--green-600);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       display: block;
@@ -424,15 +442,15 @@ interface CampDetail {
 
     .btn-primary-camp {
       color: #ffffff;
-      background: linear-gradient(90deg, var(--green-600) 0%, var(--green-500) 100%);
-      box-shadow: 0 10px 25px rgba(22, 198, 90, 0.25);
+      background: var(--green-600);
+      box-shadow: none;
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .btn-primary-camp:hover {
       transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(22, 198, 90, 0.35);
-      background: linear-gradient(90deg, var(--green-500) 0%, var(--green-400) 100%);
+      box-shadow: none;
+      background: var(--green-500);
     }
 
     .btn-primary-camp:active {
@@ -506,7 +524,7 @@ interface CampDetail {
       position: absolute;
       inset: 0;
       z-index: 1;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 50%);
+      background: transparent;
       pointer-events: none;
     }
 
@@ -558,7 +576,7 @@ interface CampDetail {
 
     /* Themes Section */
     .section-themes {
-      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      background: #f8fafc;
     }
 
     .section-themes-title {
@@ -670,9 +688,9 @@ interface CampDetail {
 
     .registration-ticket {
       padding: 2.2rem;
-      background: linear-gradient(135deg, rgba(239, 253, 245, 0.9) 0%, rgba(255, 255, 255, 0.95) 100%);
+      background: rgba(239, 253, 245, 0.9);
       border: 1px solid rgba(22, 198, 90, 0.16);
-      box-shadow: 0 25px 65px rgba(22, 198, 90, 0.05);
+      box-shadow: none;
     }
 
     .ticket-header {
@@ -868,8 +886,8 @@ interface CampDetail {
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: #ffffff;
-      background: linear-gradient(90deg, var(--green-600) 0%, var(--green-500) 100%);
-      box-shadow: 0 10px 25px rgba(22, 198, 90, 0.25);
+      background: var(--green-600);
+      box-shadow: none;
       border: 1px solid rgba(255, 255, 255, 0.1);
       cursor: pointer;
       transition: all 0.3s ease;
@@ -877,8 +895,8 @@ interface CampDetail {
 
     .btn-submit-camp:hover:not(:disabled) {
       transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(22, 198, 90, 0.35);
-      background: linear-gradient(90deg, var(--green-500) 0%, var(--green-400) 100%);
+      box-shadow: none;
+      background: var(--green-500);
     }
 
     .btn-submit-camp:disabled {
@@ -912,7 +930,9 @@ interface CampDetail {
       width: min(100%, 48rem);
       height: min(84svh, 45rem);
       overflow: hidden;
-      background: #ffffff;
+      outline: none;
+      background: var(--surface-raised, #ffffff);
+      color: var(--ink-primary);
       border: 1px solid var(--border-default);
       box-shadow: 0 35px 100px rgba(0, 0, 0, 0.32);
     }
@@ -967,7 +987,7 @@ interface CampDetail {
 
     /* Dark Mode Styling Integration */
     :host-context(.dark) .camp-hero {
-      background: linear-gradient(180deg, #09090b 0%, #121214 100%);
+      background: #09090b;
     }
 
     :host-context(.dark) .camp-hero-glow {
@@ -998,7 +1018,7 @@ interface CampDetail {
     }
 
     :host-context(.dark) .camp-title .accent-title {
-      background: linear-gradient(135deg, #7df3b2 0%, #5ee49a 100%);
+      background: #7df3b2;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -1041,7 +1061,7 @@ interface CampDetail {
     }
 
     :host-context(.dark) .section-themes {
-      background: linear-gradient(180deg, #121214 0%, #09090b 100%);
+      background: #121214;
     }
 
     :host-context(.dark) .section-themes-title {
@@ -1078,7 +1098,7 @@ interface CampDetail {
     }
 
     :host-context(.dark) .registration-ticket {
-      background: linear-gradient(135deg, rgba(22, 198, 90, 0.06) 0%, rgba(22, 22, 26, 0.95) 100%);
+      background: rgba(22, 198, 90, 0.06);
       border-color: rgba(22, 198, 90, 0.25);
     }
 
@@ -1184,6 +1204,16 @@ export class FutureCreatorsTechCampComponent implements OnInit, OnDestroy {
   private readonly sanitizer = inject(DomSanitizer);
   private readonly schema = inject(SchemaService);
   private readonly toast = inject(ToastService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** Pending poll timers; cleared on destroy so polling and navigation stop when the page is left. */
+  private readonly timers = new Set<ReturnType<typeof setTimeout>>();
+  private destroyed = false;
+  private focusBeforeModal: HTMLElement | null = null;
+
+  readonly startIso = CAMP_START_ISO;
+  readonly startLabel = CAMP_START_LABEL;
+  readonly registrationOpen = isCampRegistrationOpen();
 
   readonly campPrice = 99999;
   readonly status = signal<'idle' | 'loading' | 'error'>('idle');
@@ -1193,13 +1223,11 @@ export class FutureCreatorsTechCampComponent implements OnInit, OnDestroy {
   readonly paymentVerificationStatus = signal<'idle' | 'verifying'>('idle');
   readonly currentApplicationId = signal<string | null>(null);
   readonly currentPaymentReference = signal<string | null>(null);
-  readonly paymentDialogTop = signal(0);
-  readonly paymentDialogLeft = signal(0);
 
   readonly form = this.fb.nonNullable.group({
     parentName: this.fb.nonNullable.control('', { validators: [Validators.required, Validators.minLength(2), Validators.maxLength(100)], updateOn: 'blur' }),
     email: this.fb.nonNullable.control('', { validators: [Validators.required, Validators.email], updateOn: 'blur' }),
-    phone: this.fb.nonNullable.control('', { validators: [Validators.required, Validators.pattern(/^(\+234|0)[789]\d{9}$/)], updateOn: 'blur' }),
+    phone: this.fb.nonNullable.control('', { validators: [Validators.required, nigerianPhoneValidator], updateOn: 'blur' }),
     childName: this.fb.nonNullable.control('', { validators: [Validators.required, Validators.minLength(2), Validators.maxLength(100)], updateOn: 'blur' }),
     ageGroup: this.fb.nonNullable.control<'7-10' | '11-15' | ''>('', { validators: [Validators.required], updateOn: 'change' }),
     message: this.fb.nonNullable.control('', { validators: [Validators.maxLength(500)], updateOn: 'blur' }),
@@ -1267,18 +1295,18 @@ export class FutureCreatorsTechCampComponent implements OnInit, OnDestroy {
         '@context': 'https://schema.org',
         '@type': 'EducationEvent',
         name: 'Scalefort Future Creators Tech Camp',
-        description: 'A 3-week holiday technology camp for children ages 7-15, starting August 2026.',
-        startDate: '2026-08-03T09:00:00+01:00',
+        description: 'A 3-week virtual holiday technology camp for children ages 7-15.',
+        startDate: CAMP_START_ISO,
         eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
         location: {
           '@type': 'VirtualLocation',
-          url: 'https://zoom.us',
+          url: 'https://www.scalefort.org/future-creators-tech-camp',
         },
         offers: {
           '@type': 'Offer',
           price: '99999',
           priceCurrency: 'NGN',
-          availability: 'https://schema.org/InStock',
+          availability: this.registrationOpen ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
         },
         organizer: {
           '@type': 'Organization',
@@ -1291,19 +1319,37 @@ export class FutureCreatorsTechCampComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.unlockPageScroll();
+    this.destroyed = true;
+    this.timers.forEach((id) => clearTimeout(id));
+    this.timers.clear();
+    this.schema.remove('schema-future-creators-tech-camp');
+    if (this.paymentModalOpen()) {
+      this.unlockPageScroll();
+    }
   }
 
-  @HostListener('window:resize')
-  @HostListener('window:scroll')
-  updatePaymentDialogPosition(): void {
-    if (!this.paymentModalOpen()) {
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.closePaymentModal();
+  }
+
+  onOverlayClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) {
+      this.closePaymentModal();
+    }
+  }
+
+  private schedule(fn: () => void, ms: number): void {
+    if (this.destroyed) {
       return;
     }
-
-    const hostTop = this.getHostDocumentTop();
-    this.paymentDialogTop.set(window.scrollY + window.innerHeight / 2 - hostTop);
-    this.paymentDialogLeft.set(window.innerWidth / 2);
+    const id = setTimeout(() => {
+      this.timers.delete(id);
+      if (!this.destroyed) {
+        fn();
+      }
+    }, ms);
+    this.timers.add(id);
   }
 
   isInvalid(field: keyof typeof this.form.controls): boolean {
@@ -1312,6 +1358,9 @@ export class FutureCreatorsTechCampComponent implements OnInit, OnDestroy {
   }
 
   submit(): void {
+    if (!this.registrationOpen || this.loading()) {
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -1341,9 +1390,9 @@ export class FutureCreatorsTechCampComponent implements OnInit, OnDestroy {
 
         this.initializePaystackCheckout(applicationId, payload.email);
       },
-      error: () => {
+      error: (error: unknown) => {
         this.status.set('error');
-        this.toast.error("We couldn't submit the camp registration right now. Please try again.");
+        this.toast.error(apiErrorMessage(error, "We couldn't submit the camp registration right now. Please try again."));
       },
     });
   }
@@ -1365,10 +1414,15 @@ export class FutureCreatorsTechCampComponent implements OnInit, OnDestroy {
   }
 
   closePaymentModal(): void {
+    if (!this.paymentModalOpen()) {
+      return;
+    }
     this.paymentModalOpen.set(false);
     this.paymentIframeUrl.set(null);
     this.paymentVerificationStatus.set('idle');
     this.unlockPageScroll();
+    this.focusBeforeModal?.focus();
+    this.focusBeforeModal = null;
   }
 
   formatAmount(amount: number): string {
@@ -1406,8 +1460,9 @@ export class FutureCreatorsTechCampComponent implements OnInit, OnDestroy {
           this.currentPaymentReference.set(payment.reference);
           this.paymentIframeUrl.set(trustedPaymentUrl);
           this.paymentModalOpen.set(true);
+          this.focusBeforeModal = document.activeElement as HTMLElement | null;
           this.lockPageScroll();
-          this.updatePaymentDialogPosition();
+          this.schedule(() => this.host.nativeElement.querySelector<HTMLElement>('.camp-payment-dialog')?.focus(), 0);
           this.status.set('idle');
           this.toast.info('Complete payment in the modal to secure your child\'s spot.');
         },
@@ -1430,7 +1485,7 @@ export class FutureCreatorsTechCampComponent implements OnInit, OnDestroy {
         }
 
         if (remainingAttempts > 0) {
-          setTimeout(() => this.pollPaymentStatus(applicationId, remainingAttempts - 1), 2000);
+          this.schedule(() => this.pollPaymentStatus(applicationId, remainingAttempts - 1), 2000);
           return;
         }
 
@@ -1439,7 +1494,7 @@ export class FutureCreatorsTechCampComponent implements OnInit, OnDestroy {
       },
       error: () => {
         if (remainingAttempts > 0) {
-          setTimeout(() => this.pollPaymentStatus(applicationId, remainingAttempts - 1), 2000);
+          this.schedule(() => this.pollPaymentStatus(applicationId, remainingAttempts - 1), 2000);
           return;
         }
 
@@ -1473,14 +1528,5 @@ export class FutureCreatorsTechCampComponent implements OnInit, OnDestroy {
   private unlockPageScroll(): void {
     document.body.style.overflow = '';
     document.body.classList.remove('payment-modal-active');
-  }
-
-  private getHostDocumentTop(): number {
-    const host = document.querySelector('app-future-creators-tech-camp');
-    if (!host) {
-      return 0;
-    }
-
-    return host.getBoundingClientRect().top + window.scrollY;
   }
 }

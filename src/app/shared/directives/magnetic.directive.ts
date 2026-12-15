@@ -39,13 +39,14 @@ export class MagneticDirective implements OnInit, OnDestroy {
         return;
       }
 
-      this.zone.runOutsideAngular(() => {
-        el.style.transform = `translate(${dx * this.magneticStrength}px, ${dy * this.magneticStrength}px)`;
-      });
+      el.style.transform = `translate(${dx * this.magneticStrength}px, ${dy * this.magneticStrength}px)`;
     };
 
-    el.addEventListener('mousemove', this.onMove);
-    el.addEventListener('mouseleave', this.onLeave);
+    // Registered outside Angular so mouse movement does not trigger app-wide change detection.
+    this.zone.runOutsideAngular(() => {
+      el.addEventListener('mousemove', this.onMove!);
+      el.addEventListener('mouseleave', this.onLeave!);
+    });
   }
 
   ngOnDestroy(): void {

@@ -3,12 +3,20 @@ import { CommonModule } from '@angular/common';
 import { finalize } from 'rxjs';
 import { ApiService, PayoutRequestItem } from '../../core/services/api.service';
 import { ToastService } from '../../core/services/toast.service';
+import { apiErrorMessage } from '../../shared/utils/api-error';
 
 @Component({
   selector: 'app-payout-requests',
   standalone: true,
   imports: [CommonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [`
+    .status-badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: var(--surface-subtle); color: var(--ink-primary); }
+    .status-badge[data-status='pending'] { background: #fef3c7; color: #92400e; }
+    .status-badge[data-status='approved'] { background: #dbeafe; color: #1e3a8a; }
+    .status-badge[data-status='paid'] { background: #dcfce7; color: #166534; }
+    .status-badge[data-status='rejected'] { background: #ffe4e6; color: #9f1239; }
+  `],
   template: `
     <section class="section bg-bg-white">
       <div class="container-base max-w-6xl">
@@ -68,12 +76,17 @@ import { ToastService } from '../../core/services/toast.service';
                       <div class="text-xs text-text-muted">{{ request.accountName }} • {{ request.accountNumber || request.accountNumberMasked }}</div>
                       <div class="text-xs text-text-muted">Code: {{ request.bankCode || 'N/A' }}</div>
                     </td>
-                    <td class="py-2 pr-4 capitalize">{{ request.status }}</td>
+                    <td class="py-2 pr-4"><span class="status-badge" [attr.data-status]="statusKey(request.status)">{{ request.status }}</span></td>
                     <td class="py-2 pr-4">
+                      @if (isFinal(request.status)) {
+                        <span class="text-xs text-text-muted">Final: no further actions</span>
+                      } @else {
                       <div class="flex flex-wrap gap-2">
-                        <button class="btn-secondary !px-3 !py-1 text-xs" type="button" (click)="updateStatus(request, 'Approved')" [disabled]="busyId() === request.id">
-                          Approve
-                        </button>
+                        @if (statusKey(request.status) === 'pending') {
+                          <button class="btn-secondary !px-3 !py-1 text-xs" type="button" (click)="updateStatus(request, 'Approved')" [disabled]="busyId() === request.id">
+                            Approve
+                          </button>
+                        }
                         <button class="btn-secondary !px-3 !py-1 text-xs" type="button" (click)="updateStatus(request, 'Rejected')" [disabled]="busyId() === request.id">
                           Reject
                         </button>
@@ -96,6 +109,7 @@ import { ToastService } from '../../core/services/toast.service';
                           {{ noteLength(request.id) }}/240
                         </div>
                       </div>
+                      }
                       @if (request.updatedAt || request.adminNote || request.history?.length) {
                         <div class="mt-2 text-xs text-text-muted">
                           @if (request.updatedAt) {
@@ -173,9 +187,28 @@ export class PayoutRequestsComponent implements OnInit {
     this.loadRequests();
   }
 
+  statusKey(status: string | null | undefined): string {
+    return (status ?? '').toLowerCase();
+  }
+
+  /** Paid and Rejected are final: the API refuses further changes, so offer no actions. */
+  isFinal(status: string | null | undefined): boolean {
+    const key = this.statusKey(status);
+    return key === 'paid' || key === 'rejected';
+  }
+
   updateStatus(request: PayoutRequestItem, status: string): void {
     if (this.busyId()) {
       return;
+    }
+
+    // Paid and Rejected are final and notify the affiliate, so confirm them.
+    if (status === "Paid" || status === "Rejected") {
+      const amount = `NGN ${Number(request.amount ?? 0).toLocaleString("en-NG")}`;
+      const verb = status === "Paid" ? "Mark as PAID" : "REJECT";
+      if (!window.confirm(`${verb} the ${amount} payout for ${request.fullName}? This cannot be undone.`)) {
+        return;
+      }
     }
 
     this.busyId.set(request.id);
@@ -193,8 +226,8 @@ export class PayoutRequestsComponent implements OnInit {
           this.toast.success(response.message ?? `Payout marked as ${status}.`);
           this.loadRequests();
         },
-        error: () => {
-          this.toast.error('Unable to update payout status.');
+        error: (error: unknown) => {
+          this.toast.error(apiErrorMessage(error, 'Unable to update payout status.'));
         },
       });
   }

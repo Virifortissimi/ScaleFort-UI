@@ -29,7 +29,9 @@ export class ParticleFieldComponent implements AfterViewInit, OnDestroy {
   @Input() variant: 'light' | 'dark' = 'light';
 
   private particles: Particle[] = [];
-  private raf = 0;
+  private raf?: number;
+  private io?: IntersectionObserver;
+  private visible = false;
   private ro?: ResizeObserver;
 
   private readonly palettes = {
@@ -51,10 +53,19 @@ export class ParticleFieldComponent implements AfterViewInit, OnDestroy {
       this.drawStaticSnapshot(canvas);
       return;
     }
-    this.ro = new ResizeObserver(() => this.resize(canvas));
-    this.ro.observe(canvas.parentElement!);
-    this.resize(canvas);
-    this.zone.runOutsideAngular(() => this.loop(canvas));
+    this.zone.runOutsideAngular(() => {
+      this.ro = new ResizeObserver(() => this.resize(canvas));
+      this.ro.observe(canvas.parentElement!);
+      this.resize(canvas);
+      // Only animate while the canvas is on screen.
+      this.io = new IntersectionObserver(([entry]) => {
+        this.visible = entry.isIntersecting;
+        if (this.visible && !this.raf) {
+          this.loop(canvas);
+        }
+      });
+      this.io.observe(canvas);
+    });
   }
 
   private resize(canvas: HTMLCanvasElement) {
@@ -96,9 +107,14 @@ export class ParticleFieldComponent implements AfterViewInit, OnDestroy {
 
   private loop(canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext('2d')!;
-    const dpr = Math.min(window.devicePixelRatio, 2);
-    const w = canvas.width / dpr, h = canvas.height / dpr;
     const tick = () => {
+      if (!this.visible) {
+        this.raf = undefined;
+        return;
+      }
+      // Read the size every frame so a resize (or rotation) does not leave particles in the old bounds.
+      const dpr = Math.min(window.devicePixelRatio, 2);
+      const w = canvas.width / dpr, h = canvas.height / dpr;
       ctx.clearRect(0, 0, w, h);
       for (const p of this.particles) {
         p.x += p.vx; p.y += p.vy;
@@ -137,5 +153,6 @@ export class ParticleFieldComponent implements AfterViewInit, OnDestroy {
       cancelAnimationFrame(this.raf);
     }
     this.ro?.disconnect();
+    this.io?.disconnect();
   }
 }

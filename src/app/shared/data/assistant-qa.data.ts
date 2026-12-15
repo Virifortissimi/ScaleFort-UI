@@ -8,19 +8,19 @@ export const ASSISTANT_QA: ReadonlyArray<AssistantQaItem> = [
   {
     question: 'What tracks can I study?',
     answer:
-      'Our tech school currently includes Frontend Development, Backend Development with .NET, Backend Development with Python/Django, Cloud Computing, Data Analysis, UI/UX Design, and Cybersecurity.',
+      'Our tech school offers three tracks: .NET Engineering, Frontend Engineering, and Coding with AI.',
     keywords: ['track', 'tracks', 'course', 'courses', 'study', 'learn', 'program', 'programs'],
   },
   {
     question: 'How much does the tech school cost?',
     answer:
-      'The full programme is NGN 300,000. You can also pay NGN 150,000 upfront and the remaining NGN 150,000 within 2 months, or reserve your seat with NGN 50,000 and complete payment later with admissions guidance.',
+      'The full programme is NGN 300,000 plus 7.5% VAT. You can also pay NGN 150,000 + VAT upfront and the remaining NGN 150,000 + VAT within 2 months, or reserve your seat with NGN 50,000 + VAT and complete payment later with admissions guidance.',
     keywords: ['price', 'pricing', 'cost', 'tuition', 'fee', 'fees', 'payment', 'pay', 'instalment'],
   },
   {
     question: 'How do admissions work?',
     answer:
-      'Admissions are simple: choose your preferred track, submit your application, and our team will guide you through the next steps. The current class callout on the school page shows the next cohort starts on August 15, 2026.',
+      'Admissions are simple: choose your preferred track, submit your application, and our team will guide you through the next steps. The next cohort starts on 6 February 2027 and runs for 6 months: 3 months of training, then a 3-month internship.',
     keywords: ['admission', 'admissions', 'apply', 'application', 'enrol', 'enroll', 'cohort', 'start'],
   },
   {

@@ -7,4 +7,9 @@ export interface AlumniProfile {
   linkedInUrl?: string;
   quote: string;
   approved: boolean;
+  /** Role before Scalefort. Only set when the graduate has confirmed it; cards omit the "before" line otherwise. */
+  previousRole?: string;
+  photoUrl?: string;
+  /** Weeks from graduation to the current role, if known and confirmed. */
+  hiredWithinWeeks?: number;
 }

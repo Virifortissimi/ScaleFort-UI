@@ -40,7 +40,7 @@ export class App implements OnInit {
         '@type': 'Organization',
         name: 'Scalefort',
         url: 'https://www.scalefort.org',
-        logo: 'https://www.scalefort.org/assets/logo.png',
+        logo: 'https://res.cloudinary.com/virifortissimi/image/upload/v1736430718/Goals/unkxyhoxbt2mgqikwe8y.png',
         description: "Africa's complete tech company - tech school, IT services, and corporate training.",
         contactPoint: {
           '@type': 'ContactPoint',

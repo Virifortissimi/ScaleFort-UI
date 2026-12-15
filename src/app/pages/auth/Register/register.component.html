@@ -1,10 +1,4 @@
-<section class="min-h-screen bg-bg-base px-4 section-compact">
-  <div class="mx-auto w-full max-w-md">
-    <header class="mb-8 text-center">
-      <p class="text-sm font-semibold text-accent-school">Create Profile</p>
-      <h1 class="text-h1 font-bold text-text-primary">Create your account</h1>
-      <p class="mt-2 text-text-muted">Join ScaleFort and start learning with your cohort.</p>
-    </header>
+<app-auth-shell eyebrow="Affiliate programme" title="Create your account" subtitle="Create a free affiliate account to refer learners and track your earnings.">
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="form-elevated space-y-5" novalidate>
       <div>
@@ -32,20 +26,6 @@
         />
         @if (isInvalid('email')) {
           <p class="form-error" role="alert">Enter a valid email address.</p>
-        }
-      </div>
-
-      <div>
-        <label for="register-phone" class="mb-2 block text-sm font-medium text-text-body">Phone number</label>
-        <input
-          id="register-phone"
-          type="tel"
-          formControlName="phone"
-          class="w-full rounded-[10px] border border-border-base bg-bg-white px-4 py-3 text-text-body placeholder:text-text-disabled"
-          placeholder="+2348012345678"
-        />
-        @if (isInvalid('phone')) {
-          <p class="form-error" role="alert">Enter a valid Nigerian phone number.</p>
         }
       </div>
 
@@ -84,7 +64,7 @@
         <p class="form-feedback form-feedback-error" role="alert">{{ error() }}</p>
       }
 
-      <button type="submit" class="btn-primary w-full" [disabled]="form.invalid || loading()" [attr.aria-busy]="loading()">
+      <button type="submit" class="btn-primary w-full" [disabled]="loading()" [attr.aria-busy]="loading()">
         {{ loading() ? 'Creating account...' : 'Create account' }}
       </button>
 
@@ -93,6 +73,5 @@
         <a routerLink="/login" class="form-link">Sign in</a>
       </p>
     </form>
-  </div>
-</section>
+</app-auth-shell>
 

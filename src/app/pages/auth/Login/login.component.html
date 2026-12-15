@@ -1,10 +1,4 @@
-<section class="min-h-screen bg-bg-base px-4 section-compact">
-  <div class="mx-auto w-full max-w-md">
-    <header class="mb-8 text-center">
-      <p class="text-sm font-semibold text-accent-school">Member Access</p>
-      <h1 class="text-h1 font-bold text-text-primary">Welcome back</h1>
-      <p class="mt-2 text-text-muted">Sign in to continue to your dashboard.</p>
-    </header>
+<app-auth-shell eyebrow="Member Access" title="Welcome back" subtitle="Sign in to your affiliate dashboard.">
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="form-elevated space-y-5" novalidate>
       @if (notice()) {
@@ -37,10 +31,10 @@
           type="password"
           formControlName="password"
           class="w-full rounded-[10px] border border-border-base bg-bg-white px-4 py-3 text-text-body placeholder:text-text-disabled"
-          placeholder="Minimum 8 characters"
+          placeholder="Your password"
         />
         @if (isInvalid('password')) {
-          <p class="form-error" role="alert">Password must be at least 8 characters.</p>
+          <p class="form-error" role="alert">Please enter your password.</p>
         }
       </div>
 
@@ -54,7 +48,7 @@
         </button>
       }
 
-      <button type="submit" class="btn-primary w-full" [disabled]="form.invalid || loading()" [attr.aria-busy]="loading()">
+      <button type="submit" class="btn-primary w-full" [disabled]="loading()" [attr.aria-busy]="loading()">
         {{ loading() ? 'Signing in...' : 'Sign in' }}
       </button>
 
@@ -63,6 +57,5 @@
         <a routerLink="/register" class="form-link">Create one</a>
       </p>
     </form>
-  </div>
-</section>
+</app-auth-shell>
 

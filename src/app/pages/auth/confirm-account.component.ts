@@ -4,15 +4,15 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
+import { AuthShellComponent } from './auth-shell.component';
 
 @Component({
   selector: 'app-confirm-account',
   standalone: true,
-  imports: [RouterLink],
+  imports: [AuthShellComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="min-h-screen bg-bg-base px-4 section-compact">
-      <div class="mx-auto w-full max-w-xl">
+    <app-auth-shell>
         <div class="form-elevated text-center">
           <p class="text-sm font-semibold text-accent-school">Account Security</p>
           <h1 class="mt-2 text-h1 font-bold text-text-primary">Confirm your account</h1>
@@ -28,8 +28,7 @@ import { ToastService } from '../../core/services/toast.service';
             <a routerLink="/register" class="btn-secondary">Create another account</a>
           </div>
         </div>
-      </div>
-    </section>
+    </app-auth-shell>
   `,
 })
 export class ConfirmAccountComponent {
@@ -55,6 +54,12 @@ export class ConfirmAccountComponent {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (response) => {
+          if (response.success === false) {
+            const failure = response.message?.trim() || this.extractErrorMessage(null);
+            this.message.set(failure);
+            this.toast.error(failure);
+            return;
+          }
           const message = response.message ?? 'Your account has been confirmed. You can now sign in.';
           this.message.set(message);
           this.toast.success(message);

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
@@ -56,7 +56,6 @@ export interface RegisterPayload {
   email: string;
   password: string;
   confirmPassword: string;
-  phone?: string;
 }
 
 export interface ResendConfirmationPayload {
@@ -597,9 +596,11 @@ export class ApiService {
       );
   }
 
-  logout(): Observable<ApiResponse> {
+  /** Logout is [Authorize] on the API and clears the refresh cookie, so it must carry the token. */
+  logout(accessToken?: string | null): Observable<ApiResponse> {
+    const headers = accessToken ? new HttpHeaders({ Authorization: `Bearer ${accessToken}` }) : undefined;
     return this.http
-      .post(`${this.base}/api/authentication/logout`, {}, this.withCredentials)
+      .post(`${this.base}/api/authentication/logout`, {}, { withCredentials: true, headers, responseType: 'text' })
       .pipe(
         map(() => ({
           success: true,

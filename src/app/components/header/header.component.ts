@@ -1,8 +1,11 @@
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ElementRef, HostListener, NgZone, ViewChild, inject } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs/operators';
 import { ThemeService } from '../../core/services/theme.service';
 import { AuthService } from '../../core/services/auth.service';
+import { PRODUCTS, productLink } from '../../shared/data/products.data';
 
 type NavIcon =
   | 'school'
@@ -13,20 +16,34 @@ type NavIcon =
   | 'alumni'
   | 'about'
   | 'faq'
-  | 'contact';
+  | 'contact'
+  | 'camp'
+  | 'mentor'
+  | 'product';
 
 interface NavLink {
   label: string;
   href: string;
   description: string;
   icon: NavIcon;
+  /** Opens another site in a new tab (our products). */
+  external?: boolean;
+}
+
+interface NavFeature {
+  eyebrow: string;
+  title: string;
+  body: string;
+  cta: string;
+  href: string;
+  tone: 'green' | 'ink' | 'amber';
 }
 
 interface NavDropdown {
   key: string;
   label: string;
-  summary: string;
   links: ReadonlyArray<NavLink>;
+  feature: NavFeature;
 }
 
 interface ThemeOption {
@@ -39,6 +56,76 @@ interface ThemeOption {
   standalone: true,
   imports: [RouterLink, RouterLinkActive, NgClass],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [`
+    .nav-pop {
+      position: absolute;
+      top: calc(100% + 14px);
+      left: -0.5rem;
+      z-index: 1090;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 0.5rem;
+      width: 640px;
+      padding: 0.5rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 1.25rem;
+      background: var(--surface-base);
+      box-shadow: 0 18px 44px rgba(10, 10, 10, 0.1);
+      animation: navPopIn 160ms ease-out;
+    }
+    .nav-pop__links { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.125rem; }
+    .nav-pop__item {
+      display: grid;
+      grid-template-columns: 2.5rem 1fr;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.7rem 0.75rem;
+      border-radius: 0.9rem;
+      color: var(--ink-primary);
+      transition: background-color 150ms ease;
+    }
+    .nav-pop__item:hover, .nav-pop__item:focus-visible { background: var(--surface-subtle); }
+    .nav-pop__item:focus-visible { outline: 2px solid var(--green-500); outline-offset: -2px; }
+    .nav-pop__icon {
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-base);
+      color: var(--ink-primary);
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .nav-pop__icon svg { width: 1.15rem; height: 1.15rem; }
+    .nav-pop__item:hover .nav-pop__icon, .nav-pop__item.is-active .nav-pop__icon {
+      background: var(--green-500);
+      border-color: var(--green-500);
+      color: #0a0a0a;
+    }
+    .nav-pop__label { display: block; font-size: 0.92rem; font-weight: 600; line-height: 1.3; }
+    .nav-pop__ext { font-size: 0.75rem; color: var(--ink-tertiary); }
+    .nav-pop__desc { display: block; margin-top: 0.1rem; font-size: 0.8rem; line-height: 1.4; color: var(--ink-tertiary); }
+    .nav-pop__feature {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding: 1.25rem;
+      border-radius: 0.9rem;
+      transition: transform 180ms ease;
+    }
+    .nav-pop__feature:hover { transform: translateY(-2px); }
+    .nav-pop__feature:focus-visible { outline: 2px solid var(--green-500); outline-offset: 2px; }
+    .nav-pop__feature--green { background: var(--green-500); color: #0a0a0a; }
+    .nav-pop__feature--ink { background: var(--ink-primary); color: var(--surface-base); }
+    .nav-pop__feature--amber { background: var(--amber-400); color: #0a0a0a; }
+    .nav-pop__eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.72; }
+    .nav-pop__ftitle { font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-size: 1.3rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    .nav-pop__fbody { font-size: 0.85rem; line-height: 1.45; opacity: 0.85; }
+    .nav-pop__cta { margin-top: auto; padding-top: 0.75rem; font-size: 0.85rem; font-weight: 700; }
+    @keyframes navPopIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .nav-pop { animation: none; } .nav-pop__feature:hover { transform: none; } }
+  `],
   template: `
     <header
       class="site-header navbar navbar-shell"
@@ -52,9 +139,10 @@ interface ThemeOption {
 
           <nav class="hidden lg:flex items-center gap-1 lg:gap-2" aria-label="Primary">
             @for (group of navDropdowns; track group.key) {
+              <div class="relative">
               <button
                 type="button"
-                class="nav-dropdown-trigger inline-flex items-center gap-2 text-sm font-medium text-text-body px-4 py-2.5 rounded-lg transition-colors duration-150 hover:bg-bg-subtle"
+                class="nav-dropdown-trigger inline-flex items-center gap-2 text-sm font-medium text-text-body px-4 py-2.5 rounded-lg transition-colors duration-150 hover:bg-[var(--surface-subtle)]"
                 [ngClass]="(openDropdown === group.key || isGroupActive(group)) ? 'font-semibold nav-link-active' : ''"
                 [attr.aria-expanded]="openDropdown === group.key"
                 [attr.aria-controls]="'mega-menu-' + group.key"
@@ -73,6 +161,53 @@ interface ThemeOption {
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 7.5L10 12.5L15 7.5" />
                 </svg>
               </button>
+
+              @if (openDropdown === group.key) {
+                <div class="mega-menu-panel nav-pop" [id]="'mega-menu-' + group.key" role="region" [attr.aria-label]="group.label + ' menu'">
+                  <ul class="nav-pop__links">
+                    @for (link of group.links; track link.href) {
+                      <li>
+                        @if (link.external) {
+                          <a [href]="link.href" target="_blank" rel="noopener" (click)="closeDropdown()" class="nav-pop__item no-underline">
+                            <span class="nav-pop__icon" aria-hidden="true">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                @for (path of iconPaths(link.icon); track path) {
+                                  <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="path" />
+                                }
+                              </svg>
+                            </span>
+                            <span>
+                              <span class="nav-pop__label">{{ link.label }} <span class="nav-pop__ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></span>
+                              <span class="nav-pop__desc">{{ link.description }}</span>
+                            </span>
+                          </a>
+                        } @else {
+                          <a [routerLink]="link.href" routerLinkActive="is-active" (click)="closeDropdown()" class="nav-pop__item no-underline">
+                            <span class="nav-pop__icon" aria-hidden="true">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                @for (path of iconPaths(link.icon); track path) {
+                                  <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="path" />
+                                }
+                              </svg>
+                            </span>
+                            <span>
+                              <span class="nav-pop__label">{{ link.label }}</span>
+                              <span class="nav-pop__desc">{{ link.description }}</span>
+                            </span>
+                          </a>
+                        }
+                      </li>
+                    }
+                  </ul>
+                  <a [routerLink]="group.feature.href" (click)="closeDropdown()" class="nav-pop__feature no-underline" [ngClass]="'nav-pop__feature--' + group.feature.tone">
+                    <span class="nav-pop__eyebrow">{{ group.feature.eyebrow }}</span>
+                    <span class="nav-pop__ftitle">{{ group.feature.title }}</span>
+                    <span class="nav-pop__fbody">{{ group.feature.body }}</span>
+                    <span class="nav-pop__cta">{{ group.feature.cta }} <span aria-hidden="true">→</span></span>
+                  </a>
+                </div>
+              }
+              </div>
             }
           </nav>
         </div>
@@ -144,59 +279,6 @@ interface ThemeOption {
         </button>
       </div>
 
-      @if (openDropdown) {
-        <button
-          type="button"
-          class="hidden lg:block fixed inset-0 top-[68px] bg-black/10 z-[1080]"
-          aria-label="Close navigation panel"
-          (click)="closeDropdown()"
-        ></button>
-
-        <section
-          class="mega-menu-panel hidden lg:block fixed inset-x-0 top-[68px] z-[1090] border-b border-border-base bg-bg-white/95 backdrop-blur-xl"
-          [id]="'mega-menu-' + openDropdown"
-        >
-          <div class="container-base py-7">
-            @if (activeDropdown(); as group) {
-              <div class="grid grid-cols-12 gap-6 items-start">
-                <aside class="col-span-12 lg:col-span-4 rounded-card bg-bg-subtle p-6">
-                  <p class="overline mb-2">Explore {{ group.label }}</p>
-                  <h2 class="text-h2 font-bold text-text-primary mb-3">{{ group.label }}</h2>
-                  <p class="text-text-body">{{ group.summary }}</p>
-                </aside>
-
-                <div class="col-span-12 lg:col-span-8 grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
-                  @for (link of group.links; track link.href) {
-                    <a
-                      [routerLink]="link.href"
-                      routerLinkActive="border-green-300 bg-green-50/40"
-                      (click)="closeDropdown()"
-                      class="no-underline rounded-card border border-border-base bg-bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-border-default"
-                    >
-                      <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-bg-subtle text-accent-school mb-4">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                          @for (path of iconPaths(link.icon); track path) {
-                            <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="path" />
-                          }
-                        </svg>
-                      </span>
-                      <p class="text-sm font-semibold text-text-primary mb-2">{{ link.label }}</p>
-                      <p class="text-sm text-text-muted leading-relaxed">{{ link.description }}</p>
-                      <span class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-accent-school">
-                        Open page
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M3 8h10M9 4l4 4-4 4" />
-                        </svg>
-                      </span>
-                    </a>
-                  }
-                </div>
-              </div>
-            }
-          </div>
-        </section>
-      }
-
       @if (mobileOpen) {
         <div #mobileMenuDialog class="fixed top-[68px] left-0 right-0 bg-bg-white border-b border-border-base px-4 py-5 flex flex-col gap-3 lg:hidden z-[999]" role="dialog" aria-modal="true" aria-label="Navigation menu">
           @for (group of navDropdowns; track group.key) {
@@ -225,13 +307,25 @@ interface ThemeOption {
               @if (mobileOpenGroup === group.key) {
                 <div class="grid grid-cols-1 gap-1 mt-3" [id]="'mobile-group-' + group.key">
                   @for (link of group.links; track link.href) {
-                    <a
-                      [routerLink]="link.href"
-                      (click)="closeMobileMenu()"
-                      class="px-3 py-2.5 text-[0.95rem] font-medium text-text-primary rounded-xl hover:bg-bg-white no-underline transition-colors"
-                    >
-                      {{ link.label }}
-                    </a>
+                    @if (link.external) {
+                      <a
+                        [href]="link.href"
+                        target="_blank"
+                        rel="noopener"
+                        (click)="closeMobileMenu()"
+                        class="px-3 py-2.5 text-[0.95rem] font-medium text-text-primary rounded-xl hover:bg-bg-white no-underline transition-colors"
+                      >
+                        {{ link.label }} <span aria-hidden="true">↗</span>
+                      </a>
+                    } @else {
+                      <a
+                        [routerLink]="link.href"
+                        (click)="closeMobileMenu()"
+                        class="px-3 py-2.5 text-[0.95rem] font-medium text-text-primary rounded-xl hover:bg-bg-white no-underline transition-colors"
+                      >
+                        {{ link.label }}
+                      </a>
+                    }
                   }
                 </div>
               }
@@ -311,6 +405,9 @@ export class HeaderComponent {
   readonly auth = inject(AuthService);
   readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
+  private readonly zone = inject(NgZone);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
 
   scrolled = false;
   mobileOpen = false;
@@ -322,74 +419,126 @@ export class HeaderComponent {
     {
       key: 'services',
       label: 'Services',
-      summary: 'Explore our delivery and learning pillars built for individuals, teams, and organizations.',
+      feature: {
+        eyebrow: '2027 cohorts',
+        title: 'Tech School applications are open',
+        body: 'Next cohort starts 6 February 2027. .NET, Frontend or Coding with AI, fully remote.',
+        cta: 'Apply now',
+        href: '/tech-school/apply',
+        tone: 'green',
+      },
       links: [
         {
           label: 'Tech School',
           href: '/tech-school',
-          description: 'Job-focused programs, practical projects, and mentorship-driven learning.',
+          description: '6 months: 3 months of training, then a 3-month internship.',
           icon: 'school',
         },
         {
           label: 'IT Services',
           href: '/it-services',
-          description: 'Product engineering, web platforms, and scalable digital systems.',
+          description: 'We design, build and run your web, mobile and cloud products.',
           icon: 'build',
         },
         {
           label: 'Corporate Training',
           href: '/corporate-training',
-          description: 'Upskill technical and non-technical teams with structured enterprise tracks.',
+          description: 'Custom programmes for teams of 5 to 100+.',
           icon: 'team',
+        },
+        {
+          label: 'Kids Tech Camp',
+          href: '/future-creators-tech-camp',
+          description: 'Holiday coding and creativity camp for ages 7 to 15.',
+          icon: 'camp',
         },
       ],
     },
     {
+      key: 'products',
+      label: 'Products',
+      feature: {
+        eyebrow: 'Built and run by Scalefort',
+        title: 'Software for Africa',
+        body: 'Six live products for schools, hospitals, businesses and communities.',
+        cta: 'See all products',
+        href: '/products',
+        tone: 'ink',
+      },
+      links: PRODUCTS.map((p) => ({
+        label: p.name,
+        href: productLink(p, 'nav'),
+        description: p.category + ' for ' + p.forWho.toLowerCase(),
+        icon: 'product' as NavIcon,
+        external: true,
+      })),
+    },
+    {
       key: 'community',
       label: 'Community',
-      summary: 'Stay connected with insights, events, and stories from the Scalefort ecosystem.',
+      feature: {
+        eyebrow: 'Graduate stories',
+        title: 'Where our alumni work now',
+        body: 'Real roles at real companies, from learners who started where you are.',
+        cta: 'Meet the alumni',
+        href: '/alumni',
+        tone: 'ink',
+      },
       links: [
         {
           label: 'Blog',
           href: '/blog',
-          description: 'Articles on careers, engineering execution, and practical growth.',
+          description: 'Career guides and engineering insights.',
           icon: 'blog',
         },
         {
           label: 'Events',
           href: '/events',
-          description: 'Webinars, workshops, and community sessions for continuous learning.',
+          description: 'Webinars, workshops and community sessions.',
           icon: 'events',
         },
         {
           label: 'Alumni',
           href: '/alumni',
-          description: 'See outcomes, career journeys, and post-program success stories.',
+          description: 'Career journeys and graduate outcomes.',
           icon: 'alumni',
+        },
+        {
+          label: 'Mentorship',
+          href: '/mentorship',
+          description: 'One-to-one guidance from working engineers.',
+          icon: 'mentor',
         },
       ],
     },
     {
       key: 'company',
       label: 'Company',
-      summary: 'Learn more about who we are, how we work, and how to reach our team quickly.',
+      feature: {
+        eyebrow: 'Talk to us',
+        title: 'Have a project or a team to train?',
+        body: 'Tell us what you need and our team will get back to you with next steps.',
+        cta: 'Contact us',
+        href: '/contact',
+        tone: 'amber',
+      },
       links: [
         {
           label: 'About',
           href: '/about',
-          description: 'Our mission, operating model, and long-term vision for scalable growth.',
+          description: 'Our mission, team and story.',
           icon: 'about',
         },
         {
           label: 'FAQ',
           href: '/faq',
-          description: 'Answers on admissions, pricing, timelines, and support channels.',
+          description: 'Admissions, pricing, timelines and support.',
           icon: 'faq',
         },
         {
           label: 'Contact',
           href: '/contact',
-          description: 'Speak with our team about programs, partnerships, and implementation.',
+          description: 'Programmes, partnerships and projects.',
           icon: 'contact',
         },
       ],
@@ -402,27 +551,72 @@ export class HeaderComponent {
     { value: 'dark', label: 'Dark mode' },
   ];
 
-  @HostListener('window:scroll')
-  onScroll(): void {
-    this.scrolled = window.scrollY > 12;
-    if (this.scrolled) {
-      this.openDropdown = null;
-    }
+  constructor() {
+    this.zone.runOutsideAngular(() => {
+      const onScroll = () => this.onScroll();
+      const onResize = () => this.onResize();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onResize, { passive: true });
+      this.destroyRef.onDestroy(() => {
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onResize);
+      });
+    });
+
+    // Browser back/forward and in-app links must not leave the mobile menu open (and the page scroll-locked).
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationStart),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => {
+        if (this.mobileOpen || this.openDropdown) {
+          this.closeMobileMenu(false);
+          this.openDropdown = null;
+          this.cdr.markForCheck();
+        }
+      });
   }
 
-  @HostListener('window:resize')
-  onResize(): void {
-    if (window.innerWidth < 1024) {
-      this.openDropdown = null;
+  private onScroll(): void {
+    const scrolled = window.scrollY > 12;
+    const closeDropdown = scrolled && this.openDropdown !== null;
+    if (scrolled === this.scrolled && !closeDropdown) {
       return;
     }
-    this.closeMobileMenu(false);
+    this.zone.run(() => {
+      this.scrolled = scrolled;
+      if (closeDropdown) {
+        this.openDropdown = null;
+      }
+      this.cdr.markForCheck();
+    });
+  }
+
+  private onResize(): void {
+    if (window.innerWidth < 1024) {
+      if (this.openDropdown !== null) {
+        this.zone.run(() => {
+          this.openDropdown = null;
+          this.cdr.markForCheck();
+        });
+      }
+      return;
+    }
+    if (this.mobileOpen) {
+      this.zone.run(() => {
+        this.closeMobileMenu(false);
+        this.cdr.markForCheck();
+      });
+    }
   }
 
   @HostListener('document:keydown', ['$event'])
   onDocumentKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
-      this.closeMenus();
+      if (this.mobileOpen || this.openDropdown) {
+        this.closeMenus();
+      }
       return;
     }
 
@@ -463,7 +657,7 @@ export class HeaderComponent {
     this.mobileOpenGroup = null;
     this.lockBodyScroll();
     this.previousFocusedElement = document.activeElement as HTMLElement | null;
-    queueMicrotask(() => this.focusFirstMobileMenuElement());
+    setTimeout(() => this.focusFirstMobileMenuElement());
   }
 
   toggleMobileGroup(key: string): void {
@@ -471,6 +665,9 @@ export class HeaderComponent {
   }
 
   closeMobileMenu(restoreFocus = true): void {
+    if (!this.mobileOpen) {
+      return;
+    }
     this.mobileOpen = false;
     this.mobileOpenGroup = null;
     this.unlockBodyScroll();
@@ -492,10 +689,6 @@ export class HeaderComponent {
   closeMenus(): void {
     this.closeMobileMenu();
     this.openDropdown = null;
-  }
-
-  activeDropdown(): NavDropdown | null {
-    return this.navDropdowns.find((group) => group.key === this.openDropdown) ?? null;
   }
 
   isGroupActive(group: NavDropdown): boolean {
@@ -533,6 +726,12 @@ export class HeaderComponent {
         return ['M8 10h.01', 'M12 10h.01', 'M16 10h.01', 'M9 16h6', 'M5 4h14a2 2 0 012 2v9a2 2 0 01-2 2H8l-3 3v-3H5a2 2 0 01-2-2V6a2 2 0 012-2z'];
       case 'contact':
         return ['M4 4h16v16H4z', 'M22 6l-10 7L2 6'];
+      case 'camp':
+        return ['M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z'];
+      case 'product':
+        return ['M4 7l8-4 8 4-8 4-8-4z', 'M4 7v10l8 4 8-4V7', 'M12 11v10'];
+      case 'mentor':
+        return ['M12 12a4 4 0 100-8 4 4 0 000 8z', 'M4 21c1.2-3.6 4.2-5.5 8-5.5s6.8 1.9 8 5.5', 'M18 4l2 2-2 2'];
       default:
         return ['M12 12h.01'];
     }

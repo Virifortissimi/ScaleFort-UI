@@ -5,20 +5,15 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
+import { AuthShellComponent } from './auth-shell.component';
 
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [AuthShellComponent, RouterLink, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="min-h-screen bg-bg-base px-4 section-compact">
-      <div class="mx-auto w-full max-w-md">
-        <header class="mb-8 text-center">
-          <p class="text-sm font-semibold text-accent-school">Account Recovery</p>
-          <h1 class="text-h1 font-bold text-text-primary">Choose a new password</h1>
-          <p class="mt-2 text-text-muted">Set a new secure password for your Scalefort account.</p>
-        </header>
+    <app-auth-shell eyebrow="Account Recovery" title="Choose a new password" subtitle="Set a new secure password for your Scalefort account.">
 
         <form [formGroup]="form" (ngSubmit)="submit()" class="form-elevated space-y-5" novalidate>
           @if (linkError()) {
@@ -57,7 +52,7 @@ import { ToastService } from '../../core/services/toast.service';
             <p class="form-feedback form-feedback-error" role="alert">{{ error() }}</p>
           }
 
-          <button type="submit" class="btn-primary w-full" [disabled]="form.invalid || loading() || !!linkError()">
+          <button type="submit" class="btn-primary w-full" [disabled]="loading() || !!linkError()">
             {{ loading() ? 'Resetting password...' : 'Reset password' }}
           </button>
 
@@ -66,8 +61,7 @@ import { ToastService } from '../../core/services/toast.service';
             <a routerLink="/login" class="form-link">sign in</a>
           </p>
         </form>
-      </div>
-    </section>
+    </app-auth-shell>
   `,
 })
 export class ResetPasswordComponent {

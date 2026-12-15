@@ -16,7 +16,7 @@ export class FaqService {
     },
     {
       question: 'What is the duration of the Scalefort program?',
-      answer: 'The Scalefort program runs for 12 weeks, divided into structured modules. This includes foundational classes, real-world projects, and mentorship sessions, ensuring you gain practical skills and industry-ready expertise.'
+      answer: 'The programme runs for 6 months: 3 months of structured training (live classes, real-world projects and mentorship), followed by a 3-month internship. The next cohort starts on 6 February 2027.'
     },
     {
       question: 'Would there be Recruitment Support?',
@@ -24,7 +24,7 @@ export class FaqService {
     },
     {
       question: 'How much does training cost?',
-      answer: 'Training costs 299,999 Naira. We offer flexible pricing options and some free community resources to ensure accessibility. Please download and go through the brochure'
+      answer: 'Training costs NGN 300,000 plus 7.5% VAT (NGN 322,500 in total). We offer flexible pricing options and some free community resources to ensure accessibility. Please download and go through the brochure'
     },
     {
       question: 'Can I become a mentor?',

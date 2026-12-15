@@ -1,125 +1,177 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { BLOG_POSTS } from '../../shared/data/blog-posts.data';
 import { BlogPost } from '../../shared/models/blog-post.model';
 import { SeoService } from '../../core/services/seo.service';
-import { ParticleFieldComponent } from '../../shared/components/particle-field.component';
-import { MagneticDirective } from '../../shared/directives/magnetic.directive';
-import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scroll.directive';
 
 @Component({
   selector: 'app-blog-post',
   standalone: true,
-  imports: [RouterLink, DatePipe, ParticleFieldComponent, MagneticDirective, AnimateOnScrollDirective],
+  imports: [RouterLink, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (post) {
-      <section class="relative overflow-hidden bg-bg-white min-h-screen z-[1]">
-        <div class="dot-grid-section opacity-40" aria-hidden="true"></div>
-        <app-particle-field density="sparse" variant="light" />
+      <article class="bp">
+        <header class="bp-head">
+          <a routerLink="/blog" class="bp-back no-underline"><span aria-hidden="true">←</span> All articles</a>
+          <p class="bp-kicker">{{ post.tags.slice(0, 3).join(' · ') }}</p>
+          <h1 class="bp-title">{{ post.title }}</h1>
+          <p class="bp-excerpt">{{ post.excerpt }}</p>
+          <p class="bp-meta">
+            <span class="bp-avatar" aria-hidden="true">SF</span>
+            <span><strong>{{ post.author }}</strong><br />{{ post.publishedAt | date: 'd MMMM y' }} · {{ post.readingTimeMinutes }} min read</span>
+          </p>
+        </header>
 
-        <article appAnimateOnScroll class="container-base max-w-4xl relative z-10 py-16 md:py-24">
-          <a appMagnetic routerLink="/blog" class="inline-flex items-center gap-3 text-sm font-bold uppercase tracking-widest text-accent-school no-underline hover:text-text-primary transition-colors group mb-12">
-            <span class="transform group-hover:-translate-x-1 transition-transform" aria-hidden="true">←</span>
-            Back to Insights
-          </a>
+        <div class="bp-cover">
+          <picture>
+            <source type="image/avif" [attr.srcset]="coverSrcset(post, 'avif')" sizes="(max-width: 1100px) 100vw, 1000px" />
+            <source type="image/webp" [attr.srcset]="coverSrcset(post, 'webp')" sizes="(max-width: 1100px) 100vw, 1000px" />
+            <img [src]="coverImage(post, 1280, 'webp')" [alt]="post.title" decoding="async" fetchpriority="high" />
+          </picture>
+        </div>
 
-          <header class="mb-12">
-            <div class="flex flex-wrap gap-3 mb-6">
-              @for (tag of post.tags; track tag) {
-                <span class="px-3 py-1 bg-bg-subtle border border-border-base rounded-pill text-[10px] font-bold uppercase tracking-wider text-text-muted">#{{ tag }}</span>
+        <div class="bp-body" [innerHTML]="post.content"></div>
+
+        <footer class="bp-foot">
+          <div class="bp-share">
+            <p class="bp-share__label">Share this article</p>
+            <div class="bp-share__links">
+              <a [href]="xShareUrl(post)" target="_blank" rel="noopener noreferrer" class="no-underline">X</a>
+              <a [href]="linkedinShareUrl(post)" target="_blank" rel="noopener noreferrer" class="no-underline">LinkedIn</a>
+              <a [href]="whatsappShareUrl(post)" target="_blank" rel="noopener noreferrer" class="no-underline">WhatsApp</a>
+            </div>
+          </div>
+          <div class="bp-next">
+            <p class="bp-next__label">Next cohort starts 6 February 2027</p>
+            <h2 class="bp-next__title">Put this into practice with structured support.</h2>
+            <p class="bp-next__body">3 months of live training, then a 3-month internship, in .NET, Frontend or Coding with AI.</p>
+            <div class="bp-next__actions">
+              <a routerLink="/tech-school" class="btn-primary no-underline">Explore tracks</a>
+              <a routerLink="/contact" class="bp-next__link no-underline">Talk to our team →</a>
+            </div>
+          </div>
+        </footer>
+      </article>
+
+      @if (morePosts.length) {
+        <section class="bp-more">
+          <div class="container-base">
+            <h2 class="bp-more__title">Keep reading</h2>
+            <div class="bp-more__grid">
+              @for (item of morePosts; track item.slug) {
+                <a [routerLink]="['/blog', item.slug]" class="bp-more__card no-underline">
+                  <p class="bp-kicker">{{ item.tags[0] }}</p>
+                  <h3>{{ item.title }}</h3>
+                  <p class="bp-more__meta">{{ item.readingTimeMinutes }} min read</p>
+                </a>
               }
             </div>
-            <h1 class="type-display text-text-primary mb-6">{{ post.title }}</h1>
-            <div class="flex items-center gap-6 text-sm font-mono text-text-muted">
-              <div class="flex items-center gap-2">
-                <span class="w-8 h-8 rounded-full bg-accent-it/10 flex items-center justify-center text-accent-it font-bold text-[10px]">SF</span>
-                <span>{{ post.author }}</span>
-              </div>
-              <span class="w-1 h-1 rounded-full bg-border-strong"></span>
-              <span>{{ post.publishedAt | date: 'longDate' }}</span>
-              <span class="w-1 h-1 rounded-full bg-border-strong hidden sm:block"></span>
-              <span class="hidden sm:block">{{ post.readingTimeMinutes }} MIN READ</span>
-            </div>
-          </header>
-
-          <div class="relative aspect-video mb-16 overflow-hidden rounded-card shadow-2xl">
-            <picture>
-              <source type="image/avif" [attr.srcset]="coverSrcset(post, 'avif')" sizes="(max-width: 1280px) 100vw, 80vw" />
-              <source type="image/webp" [attr.srcset]="coverSrcset(post, 'webp')" sizes="(max-width: 1280px) 100vw, 80vw" />
-              <img
-                [src]="coverImage(post, 1280, 'webp')"
-                [alt]="post.title"
-                class="absolute inset-0 w-full h-full object-cover"
-                decoding="async"
-              />
-            </picture>
-            <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
           </div>
-
-          <div class="prose-refined max-w-none text-text-body mb-16" [innerHTML]="post.content"></div>
-
-          <footer class="pt-12 border-t border-border-faint">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
-              <!-- Share Section -->
-              <div class="rounded-card border border-border-base bg-bg-subtle/50 backdrop-blur-sm p-8">
-                <p class="overline text-accent-it mb-6">Spread the insight</p>
-                <div class="flex flex-col gap-3">
-                  <a appMagnetic [href]="xShareUrl(post)" target="_blank" rel="noopener noreferrer" class="btn-outline !justify-start gap-4 no-underline">
-                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-                    Share on X
-                  </a>
-                  <a appMagnetic [href]="linkedinShareUrl(post)" target="_blank" rel="noopener noreferrer" class="btn-outline !justify-start gap-4 no-underline">
-                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-                    Share on LinkedIn
-                  </a>
-                  <a appMagnetic [href]="whatsappShareUrl(post)" target="_blank" rel="noopener noreferrer" class="btn-outline !justify-start gap-4 no-underline">
-                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-4.821 4.754a8.124 8.124 0 01-3.858-.969l-.277-.164-2.864.751.766-2.795-.18-.287a8.17 8.17 0 01-1.253-4.321c0-4.504 3.664-8.167 8.169-8.167 2.181 0 4.232.85 5.773 2.391 1.54 1.541 2.39 3.592 2.39 5.773 0 4.505-3.664 8.169-8.169 8.169m8.171-17.742A11.005 11.005 0 0012.651.75c-6.08 0-11.028 4.948-11.028 11.028 0 1.944.507 3.842 1.47 5.547L1.75 22.5l5.309-1.392a11.02 11.02 0 005.592 1.52h.005c6.079 0 11.026-4.947 11.026-11.027 0-2.946-1.147-5.716-3.231-7.802z"/></svg>
-                    Share on WhatsApp
-                  </a>
-                </div>
-              </div>
-
-              <!-- Next Action Section -->
-              <div class="rounded-card border border-border-base bg-bg-white p-8">
-                <p class="overline text-accent-school mb-6">Take the next step</p>
-                <h2 class="type-h3 text-text-primary mb-6">Apply what you learned with structured support</h2>
-                <div class="flex flex-col gap-3">
-                  <a appMagnetic routerLink="/tech-school/courses" class="btn-primary no-underline w-full !justify-center">Explore Tracks</a>
-                  <a appMagnetic routerLink="/contact" class="btn-secondary no-underline w-full !justify-center">Talk to Our Team</a>
-                </div>
-              </div>
-            </div>
-          </footer>
-        </article>
-      </section>
+        </section>
+      }
     } @else {
-      <section class="section bg-bg-white relative min-h-screen z-[1]">
-        <div class="dot-grid-section opacity-40" aria-hidden="true"></div>
-        <div class="container-base max-w-3xl text-center relative z-10 pt-32">
+      <section class="section">
+        <div class="container-base max-w-3xl text-center pt-24">
           <p class="overline mb-4">Error 404</p>
-          <h1 class="type-h1 text-text-primary mb-8">Insight not found</h1>
-          <a appMagnetic routerLink="/blog" class="btn-primary no-underline">Back to all Insights</a>
+          <h1 class="type-h1 text-ink mb-8">Article not found</h1>
+          <a routerLink="/blog" class="btn-primary no-underline">Back to all articles</a>
         </div>
       </section>
     }
   `,
+  styles: [`
+    :host { display: block; }
+    .bp { width: min(100% - 3rem, 46rem); margin-inline: auto; padding-block: 120px 40px; }
+    .bp-back { display: inline-flex; gap: 0.4rem; font-size: 0.9rem; font-weight: 600; color: var(--ink-secondary); }
+    .bp-back:hover { color: var(--ink-primary); }
+    .bp-kicker { margin: 1.75rem 0 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--green-600); }
+    :host-context(.dark) .bp-kicker { color: #5ee49a; }
+    .bp-title {
+      margin: 0.75rem 0 0; font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-weight: 800;
+      font-size: clamp(2.2rem, 4.6vw, 3.4rem); line-height: 1.02; letter-spacing: -0.04em; color: var(--ink-primary);
+    }
+    .bp-excerpt { margin: 1.1rem 0 0; font-size: 1.2rem; line-height: 1.55; color: var(--ink-secondary); }
+    .bp-meta { display: flex; align-items: center; gap: 0.75rem; margin: 1.5rem 0 0; font-size: 0.88rem; line-height: 1.4; color: var(--ink-tertiary); }
+    .bp-meta strong { color: var(--ink-primary); font-weight: 600; }
+    .bp-avatar { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--green-500); color: #0a0a0a; font-size: 0.75rem; font-weight: 800; }
+
+    .bp-cover { position: relative; width: min(100vw - 3rem, 64rem); margin: 2.5rem 0 0 50%; transform: translateX(-50%); aspect-ratio: 16 / 8.5; overflow: hidden; border-radius: 1.5rem; background: var(--surface-subtle); }
+    .bp-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+    .bp-body { margin-top: 2.75rem; font-size: 1.125rem; line-height: 1.75; color: var(--ink-secondary); }
+    .bp-body ::ng-deep p { margin: 0 0 1.25rem; font-size: inherit; line-height: inherit; color: inherit; }
+    .bp-body ::ng-deep .type-body-l { font-size: 1.25rem; line-height: 1.65; color: var(--ink-primary); }
+    .bp-body ::ng-deep h2 {
+      margin: 3rem 0 1rem; font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-size: 1.85rem; font-weight: 800;
+      line-height: 1.15; letter-spacing: -0.03em; color: var(--ink-primary);
+    }
+    .bp-body ::ng-deep h3 { margin: 2.25rem 0 0.75rem; font-size: 1.3rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: var(--ink-primary); }
+    .bp-body ::ng-deep strong { color: var(--ink-primary); font-weight: 700; }
+    .bp-body ::ng-deep a { color: var(--green-600); text-decoration: underline; text-underline-offset: 3px; }
+    .bp-body ::ng-deep ul, .bp-body ::ng-deep ol { margin: 0 0 1.25rem; padding-left: 1.4rem; }
+    .bp-body ::ng-deep li { margin: 0.4rem 0; }
+    .bp-body ::ng-deep code { padding: 0.1rem 0.4rem; border-radius: 0.35rem; background: var(--surface-subtle); font-size: 0.92em; color: var(--ink-primary); }
+    .bp-body ::ng-deep blockquote, .bp-body ::ng-deep aside, .bp-body ::ng-deep .callout, .bp-body ::ng-deep div[class*='border-l'] {
+      margin: 2rem 0; padding: 1.25rem 1.5rem; border: 0; border-left: 4px solid var(--green-500); border-radius: 0 1rem 1rem 0; background: var(--surface-subtle);
+    }
+    .bp-body ::ng-deep img { max-width: 100%; border-radius: 1rem; }
+
+    .bp-foot { display: grid; gap: 1rem; margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--border-subtle); }
+    .bp-share { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .bp-share__label { margin: 0; font-weight: 600; color: var(--ink-primary); }
+    .bp-share__links { display: flex; gap: 0.5rem; }
+    .bp-share__links a { padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid var(--border-subtle); font-size: 0.88rem; font-weight: 600; color: var(--ink-primary); }
+    .bp-share__links a:hover { border-color: var(--border-default); }
+    .bp-next { padding: 1.75rem; border-radius: 1.5rem; background: #0a0a0a; color: #ffffff; }
+    .bp-next__label { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #5ee49a; }
+    .bp-next__title { margin: 0.6rem 0 0; font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-size: 1.6rem; font-weight: 800; line-height: 1.12; letter-spacing: -0.03em; color: #ffffff; }
+    .bp-next__body { margin: 0.6rem 0 0; color: rgba(255, 255, 255, 0.72); }
+    .bp-next__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.25rem; }
+    .bp-next__link { font-weight: 700; color: #ffffff; }
+
+    .bp-more { padding-block: 40px 96px; }
+    .bp-more__title { margin: 0 0 1.25rem; font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; color: var(--ink-primary); }
+    .bp-more__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .bp-more__card { display: flex; flex-direction: column; padding: 1.4rem; border: 1px solid var(--border-subtle); border-radius: 1.25rem; background: var(--surface-base); transition: border-color 150ms ease; }
+    .bp-more__card:hover { border-color: var(--border-default); }
+    .bp-more__card .bp-kicker { margin: 0; }
+    .bp-more__card h3 { margin: 0.6rem 0 0; font-size: 1.15rem; font-weight: 700; line-height: 1.3; color: var(--ink-primary); }
+    .bp-more__meta { margin: auto 0 0; padding-top: 1rem; font-size: 0.85rem; color: var(--ink-tertiary); }
+    @media (max-width: 768px) {
+      .bp { padding-block: 104px 32px; }
+      .bp-body { font-size: 1.05rem; }
+      .bp-more__grid { grid-template-columns: 1fr; }
+    }
+  `],
 })
 export class BlogPostComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly seo = inject(SeoService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
 
   post?: BlogPost;
+  morePosts: BlogPost[] = [];
   readonly fallbackCoverBase = 'assets/images/blog/blog-fallback';
 
   ngOnInit(): void {
-    const slug = this.route.snapshot.paramMap.get('slug');
+    // Follow slug changes: "Keep reading" links reuse this component instance.
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.load(params.get('slug'));
+      this.cdr.markForCheck();
+    });
+  }
+
+  private load(slug: string | null): void {
     if (!slug) {
       return;
     }
 
     this.post = BLOG_POSTS.find((item) => item.slug === slug);
+    this.morePosts = BLOG_POSTS.filter((item) => item.slug !== slug).slice(0, 3);
 
     if (this.post) {
       this.seo.apply(

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AnimateOnScrollDirective } from '../../../shared/directives/animate-on-scroll.directive';
 import { CohortCountdownComponent } from '../../../shared/components/cohort-countdown.component';
+import { CAMP_START_ISO, CAMP_START_LABEL, isCampRegistrationOpen } from '../../../shared/data/tech-camp.data';
 
 @Component({
   selector: 'app-home-tech-camp',
@@ -9,14 +10,16 @@ import { CohortCountdownComponent } from '../../../shared/components/cohort-coun
   imports: [RouterLink, AnimateOnScrollDirective, CohortCountdownComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <!-- Promoted only while registration is open; set new dates in tech-camp.data.ts to bring it back. -->
+    @if (registrationOpen) {
     <section class="section-compact bg-bg-white">
       <div class="container-base">
         <article
           appAnimateOnScroll
-          class="tech-camp-card grid grid-cols-1 lg:grid-cols-[1fr_0.7fr] gap-8 items-center rounded-[28px] border border-green-100 bg-[linear-gradient(135deg,rgba(239,253,245,0.96),rgba(255,255,255,0.98))] p-5 sm:p-7 lg:p-9 shadow-[0_24px_70px_rgba(10,42,23,0.08)]"
+          class="tech-camp-card grid grid-cols-1 lg:grid-cols-[1fr_0.7fr] gap-8 items-center rounded-[28px] border border-green-100 bg-green-50 p-5 sm:p-7 lg:p-9 shadow-[0_24px_70px_rgba(10,10,10,0.06)]"
         >
           <div>
-            <p class="overline mb-3">Maiden Edition Starts August 3, 2026</p>
+            <p class="overline mb-3">Maiden Edition Starts {{ startLabel }}</p>
             <h2 class="type-h1 text-text-primary mb-4">Future Creators Tech Camp</h2>
             <p class="type-body text-text-muted max-w-2xl mb-6">
               A practical 3-week virtual holiday camp where children learn, create, and build confidence with digital tools, coding, games, and AI on Zoom.
@@ -24,7 +27,7 @@ import { CohortCountdownComponent } from '../../../shared/components/cohort-coun
 
             <div class="mb-6 flex justify-start">
               <app-cohort-countdown
-                nextCohortDate="2026-08-03T09:00:00+01:00"
+                [nextCohortDate]="startIso"
                 label="Camp starts in"
                 scarcityLabel="Limited slots available"
               />
@@ -33,7 +36,7 @@ import { CohortCountdownComponent } from '../../../shared/components/cohort-coun
             <div class="flex flex-wrap gap-3 mb-7">
               <span class="tag tag-green">3 weeks of fun</span>
               <span class="tag tag-amber">Ages 7-15</span>
-              <span class="tag tag-rose">NGN 99,999</span>
+              <span class="tag tag-rose">NGN 99,999 + VAT</span>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-4">
@@ -60,13 +63,12 @@ import { CohortCountdownComponent } from '../../../shared/components/cohort-coun
         </article>
       </div>
     </section>
+    }
   `,
   styles: [`
     :host-context(.dark) .tech-camp-card {
       border-color: rgba(94, 228, 154, 0.22);
-      background:
-        radial-gradient(circle at 16% 0%, rgba(22, 198, 90, 0.18), transparent 34%),
-        linear-gradient(135deg, rgba(12, 24, 18, 0.98), rgba(18, 22, 33, 0.98));
+      background: rgba(12, 24, 18, 0.98);
       box-shadow: 0 26px 80px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
 
@@ -100,4 +102,8 @@ import { CohortCountdownComponent } from '../../../shared/components/cohort-coun
     }
   `],
 })
-export class HomeTechCampComponent {}
+export class HomeTechCampComponent {
+  readonly registrationOpen = isCampRegistrationOpen();
+  readonly startIso = CAMP_START_ISO;
+  readonly startLabel = CAMP_START_LABEL;
+}

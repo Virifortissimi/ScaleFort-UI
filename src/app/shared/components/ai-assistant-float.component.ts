@@ -15,13 +15,14 @@ interface ChatMessage {
   imports: [FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="fixed left-6 bottom-6 z-[9998]">
+    <!-- Below lg the conversion rail spans the bottom edge, so sit above it -->
+    <div class="fixed left-4 bottom-[5.25rem] lg:left-6 lg:bottom-6 z-[9998]">
       @if (open()) {
         <section class="w-[min(22rem,calc(100vw-3rem))] rounded-card border border-border-base bg-bg-white shadow-whatsapp mb-3">
           <header class="px-4 py-3 border-b border-border-base flex items-center justify-between">
             <p class="text-sm font-semibold text-text-primary">Assistant</p>
             <button type="button" (click)="open.set(false)" class="text-text-muted hover:text-text-primary" aria-label="Close assistant">
-              x
+              <span aria-hidden="true">&times;</span>
             </button>
           </header>
 

@@ -5,24 +5,22 @@ import { ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, signal } 
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="flex flex-wrap items-center justify-center gap-3 text-sm text-text-muted">
+    @if (!expired()) {
+    <div class="flex flex-wrap items-center gap-3 text-sm text-ink-soft" [class.justify-center]="align === 'center'">
       <span class="flex items-center gap-1.5">
         <span class="w-2 h-2 bg-success rounded-full animate-pulse"></span>
         {{ label }}
       </span>
-      <span class="font-semibold text-text-primary tabular-nums">
+      <span class="font-semibold text-ink tabular-nums">
         {{ days() }}d {{ hours() }}h {{ minutes() }}m
       </span>
       @if (scarcityLabel) {
-        <span class="bg-bg-white text-text-body border border-border-base rounded-pill px-3 py-1 text-xs font-semibold">
-          {{ scarcityLabel }}
-        </span>
+        <span class="tag">{{ scarcityLabel }}</span>
       } @else if (spotsRemaining > 0) {
-        <span class="bg-bg-white text-text-body border border-border-base rounded-pill px-3 py-1 text-xs font-semibold">
-          {{ spotsRemaining }} spot{{ spotsRemaining === 1 ? '' : 's' }} left
-        </span>
+        <span class="tag">{{ spotsRemaining }} spot{{ spotsRemaining === 1 ? '' : 's' }} left</span>
       }
     </div>
+    }
   `,
 })
 export class CohortCountdownComponent implements OnInit, OnDestroy {
@@ -30,7 +28,10 @@ export class CohortCountdownComponent implements OnInit, OnDestroy {
   @Input() label = 'Next cohort starts in';
   @Input() spotsRemaining = 0;
   @Input() scarcityLabel = '';
+  @Input() align: 'start' | 'center' = 'start';
 
+  /** True once the date has passed; the countdown then hides instead of showing 0d 0h 0m. */
+  readonly expired = signal(false);
   readonly days = signal(0);
   readonly hours = signal(0);
   readonly minutes = signal(0);
@@ -39,7 +40,9 @@ export class CohortCountdownComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.update();
-    this.timer = setInterval(() => this.update(), 60_000);
+    if (!this.expired()) {
+      this.timer = setInterval(() => this.update(), 60_000);
+    }
   }
 
   ngOnDestroy(): void {
@@ -50,10 +53,8 @@ export class CohortCountdownComponent implements OnInit, OnDestroy {
 
   private update(): void {
     const diff = new Date(this.nextCohortDate).getTime() - Date.now();
-    if (diff <= 0) {
-      this.days.set(0);
-      this.hours.set(0);
-      this.minutes.set(0);
+    if (!(diff > 0)) {
+      this.expired.set(true);
       return;
     }
 

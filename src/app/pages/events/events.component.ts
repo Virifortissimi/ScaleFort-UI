@@ -13,8 +13,6 @@ import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scr
   template: `
     <!-- ═══════════ HERO ═══════════ -->
     <section class="section-hero bg-bg-white relative overflow-hidden">
-      <div class="absolute top-0 left-0 w-[500px] h-[500px] bg-green-500/5 blur-[120px] rounded-full -ml-40 -mt-40"></div>
-      <div class="absolute bottom-0 right-0 w-[400px] h-[400px] bg-violet-500/5 blur-[100px] rounded-full -mr-32 -mb-32"></div>
 
       <div class="container-base max-w-5xl">
         <header class="text-center" appAnimateOnScroll animateVariant="blur-up">
@@ -66,7 +64,7 @@ import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scr
                 class="card-base group hover:border-green-500/30 transition-all duration-500 relative"
               >
                 <!-- Accent top bar -->
-                <div class="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-green-500 to-green-400 rounded-t-card opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <div class="absolute top-0 left-0 right-0 h-[3px] bg-green-500 rounded-t-card opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
                 <div class="flex items-start gap-4 mb-4">
                   <!-- Date badge -->
@@ -126,7 +124,7 @@ import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scr
             </p>
             <div class="flex flex-wrap items-center justify-center gap-4">
               <a routerLink="/contact" class="btn-primary no-underline">Contact Team</a>
-              <a href="#why-attend" class="btn-ghost">Learn More ↓</a>
+              <a [routerLink]="[]" fragment="why-attend" class="btn-ghost">Learn More ↓</a>
             </div>
           </article>
         }
@@ -166,7 +164,7 @@ import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scr
         <div
           appAnimateOnScroll
           animateVariant="blur-up"
-          class="card-base bg-gradient-to-br from-green-50 to-bg-white border-green-100 text-center py-12"
+          class="card-base bg-green-50 border-green-100 text-center py-12"
         >
           <h2 class="type-h2 text-text-primary mb-3">Can't Make It to an Event?</h2>
           <p class="text-text-muted mb-8 max-w-lg mx-auto">
