@@ -73,6 +73,10 @@ test.describe('Tech School application', () => {
     const summary = page.locator('form aside article').first();
     await expect(summary).toContainText('Coding with AI');
     await expect(summary).toContainText('NGN 150,000');
+    // Prices exclude VAT; the summary adds 7.5% and the client still sends the pre-VAT amount (the API adds VAT).
+    await expect(summary).toContainText('VAT (7.5%)');
+    await expect(summary).toContainText('NGN 11,250');
+    await expect(summary).toContainText('NGN 161,250');
 
     await submitButton(page).click();
 

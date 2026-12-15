@@ -171,6 +171,7 @@ interface CampDetail {
             <div class="ticket-price-wrapper">
               <span class="currency-tag">NGN</span>
               <span class="price-value">{{ formatAmount(campPrice) }}</span>
+              <span class="currency-tag">+ VAT</span>
             </div>
             
             @if (registrationOpen) {
@@ -194,7 +195,7 @@ interface CampDetail {
               </div>
               <div>
                 <dt>Price</dt>
-                <dd>NGN {{ formatAmount(campPrice) }}</dd>
+                <dd>NGN {{ formatAmount(campPrice) }} + VAT</dd>
               </div>
               <div>
                 <dt>Starts</dt>
@@ -276,7 +277,7 @@ interface CampDetail {
             }
 
             <div class="md:col-span-2 ticket-footer-block">
-              <p class="ticket-footer-text">Pay securely with Paystack: NGN {{ formatAmount(campPrice) }}.</p>
+              <p class="ticket-footer-text">Pay securely with Paystack: NGN {{ formatAmount(campPrice) }} + 7.5% VAT.</p>
               <button type="submit" [disabled]="loading()" [attr.aria-busy]="loading()" class="btn-submit-camp">
                 {{ loading() ? 'Preparing Payment...' : 'Submit & Pay' }}
               </button>

@@ -36,7 +36,7 @@ import { CAMP_START_ISO, CAMP_START_LABEL, isCampRegistrationOpen } from '../../
             <div class="flex flex-wrap gap-3 mb-7">
               <span class="tag tag-green">3 weeks of fun</span>
               <span class="tag tag-amber">Ages 7-15</span>
-              <span class="tag tag-rose">NGN 99,999</span>
+              <span class="tag tag-rose">NGN 99,999 + VAT</span>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-4">

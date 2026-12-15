@@ -42,7 +42,7 @@ import {
           <dl class="tc__facts">
             <div><dt>Starts</dt><dd>{{ start }}</dd></div>
             <div><dt>Duration</dt><dd>{{ duration }}</dd></div>
-            <div><dt>Tuition</dt><dd>{{ price }}</dd></div>
+            <div><dt>Tuition + VAT</dt><dd>{{ price }}</dd></div>
           </dl>
 
           <div class="tc__actions">

@@ -5,20 +5,15 @@ import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
+import { AuthShellComponent } from './auth-shell.component';
 
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [AuthShellComponent, RouterLink, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="min-h-screen bg-bg-base px-4 section-compact">
-      <div class="mx-auto w-full max-w-md">
-        <header class="mb-8 text-center">
-          <p class="text-sm font-semibold text-accent-school">Account Recovery</p>
-          <h1 class="text-h1 font-bold text-text-primary">Reset your password</h1>
-          <p class="mt-2 text-text-muted">Enter your email and we’ll send you a secure link to choose a new password.</p>
-        </header>
+    <app-auth-shell eyebrow="Account Recovery" title="Reset your password" subtitle="Enter your email and we’ll send you a secure link to choose a new password.">
 
         <form [formGroup]="form" (ngSubmit)="submit()" class="form-elevated space-y-5" novalidate>
           <div>
@@ -54,8 +49,7 @@ import { ToastService } from '../../core/services/toast.service';
             <a routerLink="/login" class="form-link">Back to sign in</a>
           </p>
         </form>
-      </div>
-    </section>
+    </app-auth-shell>
   `,
 })
 export class ForgotPasswordComponent {

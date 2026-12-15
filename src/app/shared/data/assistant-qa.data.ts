@@ -14,7 +14,7 @@ export const ASSISTANT_QA: ReadonlyArray<AssistantQaItem> = [
   {
     question: 'How much does the tech school cost?',
     answer:
-      'The full programme is NGN 300,000. You can also pay NGN 150,000 upfront and the remaining NGN 150,000 within 2 months, or reserve your seat with NGN 50,000 and complete payment later with admissions guidance.',
+      'The full programme is NGN 300,000 plus 7.5% VAT. You can also pay NGN 150,000 + VAT upfront and the remaining NGN 150,000 + VAT within 2 months, or reserve your seat with NGN 50,000 + VAT and complete payment later with admissions guidance.',
     keywords: ['price', 'pricing', 'cost', 'tuition', 'fee', 'fees', 'payment', 'pay', 'instalment'],
   },
   {

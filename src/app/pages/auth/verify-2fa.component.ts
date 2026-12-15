@@ -5,20 +5,15 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
+import { AuthShellComponent } from './auth-shell.component';
 
 @Component({
   selector: 'app-verify-2fa',
   standalone: true,
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [AuthShellComponent, RouterLink, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="min-h-screen bg-bg-base px-4 section-compact">
-      <div class="mx-auto w-full max-w-md">
-        <header class="mb-8 text-center">
-          <p class="text-sm font-semibold text-accent-school">Two-Factor Authentication</p>
-          <h1 class="text-h1 font-bold text-text-primary">Enter your verification code</h1>
-          <p class="mt-2 text-text-muted">We sent a code to {{ maskedEmail() }}. Enter it below to complete your sign in.</p>
-        </header>
+    <app-auth-shell eyebrow="Two-Factor Authentication" title="Enter your verification code" subtitle="We sent a code to {{ maskedEmail() }}. Enter it below to complete your sign in.">
 
         <form [formGroup]="form" (ngSubmit)="submit()" class="form-elevated space-y-5" novalidate>
           @if (linkError()) {
@@ -62,8 +57,7 @@ import { ToastService } from '../../core/services/toast.service';
             <a routerLink="/login" class="form-link">sign in</a>
           </p>
         </form>
-      </div>
-    </section>
+    </app-auth-shell>
   `,
 })
 export class VerifyTwoFactorComponent implements OnDestroy {

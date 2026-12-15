@@ -1,10 +1,4 @@
-<section class="min-h-screen bg-bg-base px-4 section-compact">
-  <div class="mx-auto w-full max-w-md">
-    <header class="mb-8 text-center">
-      <p class="text-sm font-semibold text-accent-school">Create Profile</p>
-      <h1 class="text-h1 font-bold text-text-primary">Create your account</h1>
-      <p class="mt-2 text-text-muted">Join ScaleFort and start learning with your cohort.</p>
-    </header>
+<app-auth-shell eyebrow="Affiliate programme" title="Create your account" subtitle="Create a free affiliate account to refer learners and track your earnings.">
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="form-elevated space-y-5" novalidate>
       <div>
@@ -79,6 +73,5 @@
         <a routerLink="/login" class="form-link">Sign in</a>
       </p>
     </form>
-  </div>
-</section>
+</app-auth-shell>
 

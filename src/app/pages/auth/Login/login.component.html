@@ -1,10 +1,4 @@
-<section class="min-h-screen bg-bg-base px-4 section-compact">
-  <div class="mx-auto w-full max-w-md">
-    <header class="mb-8 text-center">
-      <p class="text-sm font-semibold text-accent-school">Member Access</p>
-      <h1 class="text-h1 font-bold text-text-primary">Welcome back</h1>
-      <p class="mt-2 text-text-muted">Sign in to continue to your dashboard.</p>
-    </header>
+<app-auth-shell eyebrow="Member Access" title="Welcome back" subtitle="Sign in to your affiliate dashboard.">
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="form-elevated space-y-5" novalidate>
       @if (notice()) {
@@ -63,6 +57,5 @@
         <a routerLink="/register" class="form-link">Create one</a>
       </p>
     </form>
-  </div>
-</section>
+</app-auth-shell>
 

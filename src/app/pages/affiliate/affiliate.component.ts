@@ -28,7 +28,7 @@ import { ToastService } from '../../core/services/toast.service';
               <span class="dashboard-chip" [class.dashboard-chip--success]="profile()?.twoFactorEnabled">
                 {{ profile()?.twoFactorEnabled ? '2FA enabled' : '2FA available' }}
               </span>
-              <span class="dashboard-chip">{{ loading() ? 'Syncing data...' : 'Dashboard ready' }}</span>
+              @if (loading()) { <span class="dashboard-chip">Syncing data...</span> }
             </div>
           </div>
 
@@ -51,14 +51,14 @@ import { ToastService } from '../../core/services/toast.service';
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
           <article class="card-base dashboard-stat-card">
-            <p class="dashboard-stat-card__label">Clicks</p>
-            <p class="dashboard-stat-card__value">{{ loading() ? '...' : stats().clicks }}</p>
-            <p class="dashboard-stat-card__meta">People who have visited through your link.</p>
+            <p class="dashboard-stat-card__label">Referrals</p>
+            <p class="dashboard-stat-card__value">{{ loading() ? '...' : stats().conversions }}</p>
+            <p class="dashboard-stat-card__meta">Learners who paid using your referral code.</p>
           </article>
           <article class="card-base dashboard-stat-card">
-            <p class="dashboard-stat-card__label">Conversions</p>
-            <p class="dashboard-stat-card__value">{{ loading() ? '...' : stats().conversions }}</p>
-            <p class="dashboard-stat-card__meta">Successful enrollments credited to you.</p>
+            <p class="dashboard-stat-card__label">Your referral code</p>
+            <p class="dashboard-stat-card__value">{{ loading() ? '...' : (stats().referralId || '—') }}</p>
+            <p class="dashboard-stat-card__meta">Share it, or use the referral link above.</p>
           </article>
           <article class="card-base dashboard-stat-card dashboard-stat-card--earnings">
             <p class="dashboard-stat-card__label">Earnings</p>
@@ -690,7 +690,7 @@ import { ToastService } from '../../core/services/toast.service';
     .dashboard-hero__link-card {
       padding: 1.35rem;
       border-radius: 24px;
-      background: rgba(15, 23, 42, 0.98);
+      background: #0a0a0a;
       color: white;
     }
 

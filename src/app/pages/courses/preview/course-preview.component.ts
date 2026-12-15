@@ -7,7 +7,7 @@ import { TECH_SCHOOL_PRICE_NGN } from '../../../shared/data/tracks.data';
 import { AnimateOnScrollDirective } from '../../../shared/directives/animate-on-scroll.directive';
 
 const PREVIEW_KEY_PREFIX = 'scalefort_preview_token_';
-const FEE = `NGN ${TECH_SCHOOL_PRICE_NGN.toLocaleString('en-NG')}`;
+const FEE = `NGN ${TECH_SCHOOL_PRICE_NGN.toLocaleString('en-NG')} + VAT`;
 
 interface SampleLesson {
   number: number;

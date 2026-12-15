@@ -82,7 +82,7 @@ test.describe('Shared section components', () => {
 
     // company-story.data.ts ships empty: no "Our story" timeline.
     await page.goto('/about');
-    await expect(page.getByRole('heading', { name: 'We are Scalefort' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('We help Africa');
     await expect(page.getByText('Our story')).toHaveCount(0);
   });
 });

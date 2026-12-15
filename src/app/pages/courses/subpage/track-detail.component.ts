@@ -57,7 +57,7 @@ import {
               <div><dt>Next cohort</dt><dd>{{ startLabel }}</dd></div>
               <div><dt>Training</dt><dd>3 months, live and remote</dd></div>
               <div><dt>Internship</dt><dd>3 months on real projects</dd></div>
-              <div><dt>Tuition</dt><dd>{{ price }}</dd></div>
+              <div><dt>Tuition</dt><dd>{{ price }} + VAT</dd></div>
               <div><dt>Payment</dt><dd>Full, instalments or a deposit</dd></div>
             </dl>
           </aside>
@@ -167,8 +167,8 @@ import {
       <section id="cost" class="section scroll-mt-32">
         <div class="container-base">
           <p class="overline mb-3">Cost</p>
-          <h2 class="type-h2 text-ink m-0">{{ price }} tuition, three ways to pay</h2>
-          <p class="type-body-l text-ink-soft mt-4 max-w-2xl">Covers the 3-month training phase, followed by the 3-month internship. Choose your plan when you apply.</p>
+          <h2 class="type-h2 text-ink m-0">{{ price }} + VAT, three ways to pay</h2>
+          <p class="type-body-l text-ink-soft mt-4 max-w-2xl">Covers the 3-month training phase, followed by the 3-month internship. Prices exclude VAT; 7.5% VAT is added at checkout. Choose your plan when you apply.</p>
           <div class="td-plans">
             @for (plan of plans; track plan.title) {
               <div class="td-plan" [class.td-plan--featured]="plan.featured">
@@ -322,9 +322,9 @@ export class TrackDetailComponent implements AfterViewInit {
   readonly startShort = TECH_SCHOOL_START_LABEL.replace('February', 'Feb');
   readonly brochurePath = 'assets/pdf/Scalefort Tech School 12-Week Career Program Brochure.pdf';
   readonly plans = [
-    { title: 'Full payment', price: 'NGN 300,000', when: 'once', body: 'Pay once, with no balance afterwards.', featured: true },
-    { title: 'Instalments', price: 'NGN 150,000', when: 'upfront', body: 'Then NGN 150,000 within 2 months of starting.', featured: false },
-    { title: 'Secure your seat', price: 'NGN 50,000', when: 'today', body: 'Hold your place; admissions helps with the rest.', featured: false },
+    { title: 'Full payment', price: 'NGN 300,000', when: '+ VAT, once', body: 'Pay once, with no balance afterwards.', featured: true },
+    { title: 'Instalments', price: 'NGN 150,000', when: '+ VAT upfront', body: 'Then NGN 150,000 + VAT within 2 months of starting.', featured: false },
+    { title: 'Secure your seat', price: 'NGN 50,000', when: '+ VAT today', body: 'Hold your place; admissions helps with the rest.', featured: false },
   ];
   readonly sections = [
     { id: 'overview', title: 'Overview' },

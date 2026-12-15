@@ -132,7 +132,7 @@ interface RequirementGroup {
             <app-plan-card [plan]="plan" />
           }
         </div>
-        <p class="mt-6 text-sm text-ink-muted">All prices in Nigerian Naira (NGN). Prices subject to review per cohort.</p>
+        <p class="mt-6 text-sm text-ink-muted">All prices in Nigerian Naira (NGN) and exclude VAT; 7.5% VAT is added at checkout. Prices subject to review per cohort.</p>
       </div>
     </section>
 
@@ -182,7 +182,7 @@ export class CoursesComponent implements OnInit {
   readonly heroFacts: ReadonlyArray<string> = ['Starts ' + TECH_SCHOOL_START_LABEL, '3 months training + 3 months internship', '100% remote, live classes'];
 
   readonly heroTiles: ReadonlyArray<PageHeroTile> = [
-    { label: 'Tuition', title: 'NGN 300,000, or pay in instalments', body: 'Reserve your seat from NGN 50,000.', tone: 'ink', wide: true, fragment: 'pricing' },
+    { label: 'Tuition', title: 'NGN 300,000 + VAT, or pay in instalments', body: 'Reserve your seat from NGN 50,000 + VAT.', tone: 'ink', wide: true, fragment: 'pricing' },
     { label: 'Track 01', title: '.NET Engineering', tone: 'amber', link: '/courses/dotnet' },
     { label: 'Track 02', title: 'Frontend Engineering', tone: 'green', link: '/courses/frontend' },
     { label: 'Track 03 · New for 2027', title: 'Coding with AI', body: 'Build, test and ship software with AI assistants.', tone: 'rose', wide: true, link: '/courses/coding-with-ai' },
@@ -226,7 +226,7 @@ export class CoursesComponent implements OnInit {
       title: 'Full Payment',
       via: 'via Paystack',
       price: 'NGN 300,000',
-      period: '/program',
+      period: '+ VAT',
       description: 'Pay once, focus entirely on learning. No balance to track afterwards.',
       primaryCta: { label: 'Enrol Now', link: '/tech-school/apply', queryParams: { plan: 'full' } },
       includesLabel: 'Everything included:',
@@ -238,8 +238,8 @@ export class CoursesComponent implements OnInit {
       title: 'Pay Instalmentally',
       via: 'via Paystack',
       price: 'NGN 150,000',
-      period: 'upfront',
-      description: 'Secure your spot with NGN 150,000 now. Pay the remaining NGN 150,000 within 2 months of starting.',
+      period: '+ VAT upfront',
+      description: 'Secure your spot with NGN 150,000 + VAT now. Pay the remaining NGN 150,000 + VAT within 2 months of starting.',
       primaryCta: { label: 'Pay Instalmentally', link: '/tech-school/apply', queryParams: { plan: 'instalment' } },
       features: ['Same full programme access', 'Flexible payment timeline', 'No hidden fees', 'Balance due within 2 months'],
     },
@@ -249,7 +249,7 @@ export class CoursesComponent implements OnInit {
       title: 'Reserve My Spot',
       via: 'via Paystack',
       price: 'NGN 50,000',
-      period: 'today',
+      period: '+ VAT today',
       description: 'Lock in your seat now and complete the remaining tuition later with direct admissions follow-up.',
       primaryCta: { label: 'Reserve My Spot', link: '/tech-school/apply', queryParams: { plan: 'secure_slot' } },
       features: ['Fastest way to hold a seat', 'Great for learners awaiting full funds', 'Admissions support on next payment steps'],

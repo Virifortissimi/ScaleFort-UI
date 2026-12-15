@@ -22,7 +22,7 @@ const SEO_MAP: Record<string, SeoConfig> = {
   '/tech-school': {
     title: 'Tech Bootcamp in Lagos | .NET, Frontend & Coding with AI | Scalefort Tech School',
     description:
-      'Three focused tracks: .NET Engineering, Frontend Engineering and Coding with AI. 3 months of training plus a 3-month internship, starting 6 February 2027. 100% remote, NGN 300,000.',
+      'Three focused tracks: .NET Engineering, Frontend Engineering and Coding with AI. 3 months of training plus a 3-month internship, starting 6 February 2027. 100% remote, NGN 300,000 + VAT.',
   },
   '/tech-school/courses': {
     title: 'Courses: .NET, Frontend & Coding with AI | Scalefort Tech School',

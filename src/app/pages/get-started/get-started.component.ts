@@ -11,6 +11,7 @@ import { debounceTime } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TECH_SCHOOL_TRACKS, normalizeTrackName } from '../../shared/data/tracks.data';
 import { nigerianPhoneValidator } from '../../shared/validators/phone';
+import { VAT_LABEL, naira, vatOn, withVat } from '../../shared/data/vat';
 
 type PaymentPlan = 'full' | 'instalment' | 'secure_slot';
 
@@ -33,7 +34,7 @@ const PLAN_SUMMARIES: Record<PaymentPlan, PaymentPlanSummary> = {
   instalment: {
     title: 'Instalment',
     dueNow: 150000,
-    balance: 'NGN 150,000 due within 2 months',
+    balance: 'NGN 150,000 + VAT within 2 months',
     note: 'Same programme access with split payment.',
   },
   secure_slot: {
@@ -142,7 +143,7 @@ const PLAN_SUMMARIES: Record<PaymentPlan, PaymentPlanSummary> = {
                   <label class="choice" [class.is-selected]="form.controls.plan.value === p.value">
                     <input type="radio" class="sr-only" formControlName="plan" [value]="p.value" />
                     <span class="choice__title">{{ p.title }}</span>
-                    <span class="choice__price">{{ formatNaira(p.dueNow) }} <small>{{ p.when }}</small></span>
+                    <span class="choice__price">{{ formatNaira(p.dueNow) }} <small>+ VAT, {{ p.when }}</small></span>
                     <span class="choice__body">{{ p.detail }}</span>
                   </label>
                 }
@@ -179,9 +180,13 @@ const PLAN_SUMMARIES: Record<PaymentPlan, PaymentPlanSummary> = {
                 <div><dt>Plan</dt><dd>{{ planSummary().title }}</dd></div>
                 <div><dt>Balance</dt><dd>{{ planSummary().balance }}</dd></div>
               </dl>
+              <dl class="summary__list summary__list--money">
+                <div><dt>Subtotal</dt><dd>{{ formatNaira(planSummary().dueNow) }}</dd></div>
+                <div><dt>VAT ({{ vatLabel }})</dt><dd>{{ formatNaira(vatOn(planSummary().dueNow)) }}</dd></div>
+              </dl>
               <div class="summary__due">
                 <span>Due now</span>
-                <strong>{{ formatNaira(planSummary().dueNow) }}</strong>
+                <strong>{{ formatNaira(withVat(planSummary().dueNow)) }}</strong>
               </div>
 
               @if (status() === 'error') {
@@ -328,6 +333,7 @@ const PLAN_SUMMARIES: Record<PaymentPlan, PaymentPlanSummary> = {
     .summary__list div { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9rem; }
     .summary__list dt { opacity: 0.65; }
     .summary__list dd { margin: 0; font-weight: 600; text-align: right; }
+    .summary__list--money { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
     .summary__due {
       display: flex; align-items: baseline; justify-content: space-between; margin-top: 1.1rem; padding-top: 1.1rem;
       border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
@@ -431,6 +437,7 @@ export class GetStartedComponent implements OnDestroy {
     { value: 'secure_slot', title: 'Secure Slot', dueNow: 50000, when: 'today', detail: 'Reserve your seat now; admissions helps with the rest.' },
   ];
   readonly trustSignals: ReadonlyArray<string> = [
+    `Prices exclude VAT; ${VAT_LABEL} VAT is added at checkout.`,
     'Payments are processed securely via Paystack (PCI-compliant).',
     'You can verify your payment status before confirmation.',
     'Your answers are saved on this device as you type.',
@@ -504,8 +511,12 @@ export class GetStartedComponent implements OnDestroy {
   }
 
   formatNaira(amount: number): string {
-    return `NGN ${amount.toLocaleString('en-NG')}`;
+    return naira(amount);
   }
+
+  readonly vatLabel = VAT_LABEL;
+  readonly vatOn = vatOn;
+  readonly withVat = withVat;
 
   submit(): void {
     if (this.loading() || this.status() === 'preparing_payment') {

@@ -47,7 +47,7 @@ import { ApiService, PaymentStatusData } from '../../core/services/api.service';
                     <p class="text-text-primary font-medium break-all m-0">{{ status.applicationId }}</p>
                   </div>
                   <div class="border border-border-base rounded-[10px] p-4">
-                    <p class="text-text-muted mb-1">Amount</p>
+                    <p class="text-text-muted mb-1">Amount paid (incl. VAT)</p>
                     <p class="text-text-primary font-medium m-0">NGN {{ formatAmount(status.amount) }}</p>
                   </div>
                   <div class="border border-border-base rounded-[10px] p-4">
