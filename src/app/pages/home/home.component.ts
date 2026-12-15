@@ -4,6 +4,7 @@ import { HomeTechCampComponent } from './components/home-tech-camp.component';
 import { HomeBlogComponent } from './components/home-blog.component';
 import { HomePillarsComponent } from './components/home-pillars.component';
 import { HomeTracksComponent } from './components/home-tracks.component';
+import { HomeProductsComponent } from './components/home-products.component';
 import {
   AccordionComponent,
   AlumniOutcomesComponent,
@@ -32,6 +33,7 @@ import { COMPANY_PROCESS } from '../../shared/data/process.data';
     HomeBlogComponent,
     HomePillarsComponent,
     HomeTracksComponent,
+    HomeProductsComponent,
     AccordionComponent,
     AlumniOutcomesComponent,
     CaseStudyCarouselComponent,
@@ -54,6 +56,7 @@ import { COMPANY_PROCESS } from '../../shared/data/process.data';
 
     <app-home-pillars />
     <app-home-tracks />
+    <app-home-products />
     <app-alumni-outcomes />
     <app-case-study-carousel />
 

@@ -6,7 +6,7 @@ import { filter } from 'rxjs/operators';
 import { BLOG_POSTS } from '../data/blog-posts.data';
 import { FaqService } from '../../pages/faq/services/faq.service';
 
-type CommandGroup = 'Course' | 'FAQ' | 'Blog';
+type CommandGroup = 'Course' | 'Product' | 'FAQ' | 'Blog';
 
 interface PaletteCommand {
   id: string;
@@ -126,6 +126,13 @@ export class CommandPaletteComponent {
       title: 'Coding with AI Preview',
       subtitle: 'Build and ship software with AI assistants',
       href: '/tech-school/preview/coding-with-ai',
+    },
+    {
+      id: 'products',
+      group: 'Product',
+      title: 'Scalefort Products',
+      subtitle: 'Acadence, Hospora, Datara, Komuvo, Ofiis and FoodBot',
+      href: '/products',
     },
     {
       id: 'faq-main',

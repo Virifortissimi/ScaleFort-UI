@@ -52,6 +52,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/auth/confirm-email-change.component').then((m) => m.ConfirmEmailChangeComponent),
   },
   {
+    path: 'products',
+    loadComponent: () => import('./pages/products/products.component').then((m) => m.ProductsComponent),
+  },
+  {
     path: 'mentorship',
     loadComponent: () => import('./pages/mentorship/mentorship.component').then((m) => m.MentorshipComponent),
   },

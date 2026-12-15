@@ -14,6 +14,8 @@ import {
 import { IT_SERVICES_STATS } from '../../shared/data/site-stats.data';
 import { IT_SERVICES_PROCESS } from '../../shared/data/process.data';
 import { companyLogos } from '../../shared/data/company-logos.data';
+import { ProductCardComponent } from '../../shared/components/product-card.component';
+import { PRODUCTS } from '../../shared/data/products.data';
 
 interface ServiceItem {
   title: string;
@@ -40,6 +42,7 @@ interface ServiceGroup {
     StatBandComponent,
     PageHeroComponent,
     TimelineComponent,
+    ProductCardComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -118,6 +121,23 @@ interface ServiceGroup {
       </div>
     </section>
 
+    <section class="section">
+      <div class="container-base">
+        <app-section-head
+          eyebrow="Proof, not promises"
+          title="Products we built and run"
+          lead="The same team that builds for clients runs six live products of its own."
+          actionLabel="All products"
+          actionLink="/products"
+        />
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          @for (product of products; track product.slug) {
+            <app-product-card [product]="product" [compact]="true" placement="it-services" />
+          }
+        </div>
+      </div>
+    </section>
+
     <app-case-study-carousel eyebrow="Portfolio snapshot" />
 
     <app-cta-band
@@ -145,6 +165,7 @@ export class ServicesComponent implements OnInit {
   };
 
   readonly logos = companyLogos;
+  readonly products = PRODUCTS;
   readonly stats = IT_SERVICES_STATS;
   readonly process = IT_SERVICES_PROCESS;
 

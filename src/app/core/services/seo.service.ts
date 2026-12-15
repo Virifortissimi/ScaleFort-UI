@@ -85,6 +85,10 @@ const SEO_MAP: Record<string, SeoConfig> = {
     title: 'Alumni | Scalefort Tech School',
     description: 'Meet Scalefort Tech School graduates and hire job-ready developers.',
   },
+  '/products': {
+    title: 'Products | Scalefort',
+    description: 'Software Scalefort builds and runs: Acadence for schools, Hospora for hospitals, Datara for business intelligence, Komuvo for estates, Ofiis for remote teams and FoodBot for nutrition.',
+  },
   '/mentorship': {
     title: 'Mentorship | Scalefort',
     description: 'One-to-one guidance from working engineers to accelerate your tech career.',

@@ -5,6 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs/operators';
 import { ThemeService } from '../../core/services/theme.service';
 import { AuthService } from '../../core/services/auth.service';
+import { PRODUCTS, productLink } from '../../shared/data/products.data';
 
 type NavIcon =
   | 'school'
@@ -17,13 +18,16 @@ type NavIcon =
   | 'faq'
   | 'contact'
   | 'camp'
-  | 'mentor';
+  | 'mentor'
+  | 'product';
 
 interface NavLink {
   label: string;
   href: string;
   description: string;
   icon: NavIcon;
+  /** Opens another site in a new tab (our products). */
+  external?: boolean;
 }
 
 interface NavFeature {
@@ -100,6 +104,7 @@ interface ThemeOption {
       color: #0a0a0a;
     }
     .nav-pop__label { display: block; font-size: 0.92rem; font-weight: 600; line-height: 1.3; }
+    .nav-pop__ext { font-size: 0.75rem; color: var(--ink-tertiary); }
     .nav-pop__desc { display: block; margin-top: 0.1rem; font-size: 0.8rem; line-height: 1.4; color: var(--ink-tertiary); }
     .nav-pop__feature {
       display: flex;
@@ -162,19 +167,35 @@ interface ThemeOption {
                   <ul class="nav-pop__links">
                     @for (link of group.links; track link.href) {
                       <li>
-                        <a [routerLink]="link.href" routerLinkActive="is-active" (click)="closeDropdown()" class="nav-pop__item no-underline">
-                          <span class="nav-pop__icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                              @for (path of iconPaths(link.icon); track path) {
-                                <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="path" />
-                              }
-                            </svg>
-                          </span>
-                          <span>
-                            <span class="nav-pop__label">{{ link.label }}</span>
-                            <span class="nav-pop__desc">{{ link.description }}</span>
-                          </span>
-                        </a>
+                        @if (link.external) {
+                          <a [href]="link.href" target="_blank" rel="noopener" (click)="closeDropdown()" class="nav-pop__item no-underline">
+                            <span class="nav-pop__icon" aria-hidden="true">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                @for (path of iconPaths(link.icon); track path) {
+                                  <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="path" />
+                                }
+                              </svg>
+                            </span>
+                            <span>
+                              <span class="nav-pop__label">{{ link.label }} <span class="nav-pop__ext" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></span>
+                              <span class="nav-pop__desc">{{ link.description }}</span>
+                            </span>
+                          </a>
+                        } @else {
+                          <a [routerLink]="link.href" routerLinkActive="is-active" (click)="closeDropdown()" class="nav-pop__item no-underline">
+                            <span class="nav-pop__icon" aria-hidden="true">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                @for (path of iconPaths(link.icon); track path) {
+                                  <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="path" />
+                                }
+                              </svg>
+                            </span>
+                            <span>
+                              <span class="nav-pop__label">{{ link.label }}</span>
+                              <span class="nav-pop__desc">{{ link.description }}</span>
+                            </span>
+                          </a>
+                        }
                       </li>
                     }
                   </ul>
@@ -286,13 +307,25 @@ interface ThemeOption {
               @if (mobileOpenGroup === group.key) {
                 <div class="grid grid-cols-1 gap-1 mt-3" [id]="'mobile-group-' + group.key">
                   @for (link of group.links; track link.href) {
-                    <a
-                      [routerLink]="link.href"
-                      (click)="closeMobileMenu()"
-                      class="px-3 py-2.5 text-[0.95rem] font-medium text-text-primary rounded-xl hover:bg-bg-white no-underline transition-colors"
-                    >
-                      {{ link.label }}
-                    </a>
+                    @if (link.external) {
+                      <a
+                        [href]="link.href"
+                        target="_blank"
+                        rel="noopener"
+                        (click)="closeMobileMenu()"
+                        class="px-3 py-2.5 text-[0.95rem] font-medium text-text-primary rounded-xl hover:bg-bg-white no-underline transition-colors"
+                      >
+                        {{ link.label }} <span aria-hidden="true">↗</span>
+                      </a>
+                    } @else {
+                      <a
+                        [routerLink]="link.href"
+                        (click)="closeMobileMenu()"
+                        class="px-3 py-2.5 text-[0.95rem] font-medium text-text-primary rounded-xl hover:bg-bg-white no-underline transition-colors"
+                      >
+                        {{ link.label }}
+                      </a>
+                    }
                   }
                 </div>
               }
@@ -420,6 +453,25 @@ export class HeaderComponent {
           icon: 'camp',
         },
       ],
+    },
+    {
+      key: 'products',
+      label: 'Products',
+      feature: {
+        eyebrow: 'Built and run by Scalefort',
+        title: 'Software for Africa',
+        body: 'Six live products for schools, hospitals, businesses and communities.',
+        cta: 'See all products',
+        href: '/products',
+        tone: 'ink',
+      },
+      links: PRODUCTS.map((p) => ({
+        label: p.name,
+        href: productLink(p, 'nav'),
+        description: p.category + ' for ' + p.forWho.toLowerCase(),
+        icon: 'product' as NavIcon,
+        external: true,
+      })),
     },
     {
       key: 'community',
@@ -676,6 +728,8 @@ export class HeaderComponent {
         return ['M4 4h16v16H4z', 'M22 6l-10 7L2 6'];
       case 'camp':
         return ['M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z'];
+      case 'product':
+        return ['M4 7l8-4 8 4-8 4-8-4z', 'M4 7v10l8 4 8-4V7', 'M12 11v10'];
       case 'mentor':
         return ['M12 12a4 4 0 100-8 4 4 0 000 8z', 'M4 21c1.2-3.6 4.2-5.5 8-5.5s6.8 1.9 8 5.5', 'M18 4l2 2-2 2'];
       default:

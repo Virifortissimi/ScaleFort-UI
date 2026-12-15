@@ -27,6 +27,7 @@ import { apiErrorMessage } from '../../shared/utils/api-error';
               <li><a routerLink="/corporate-training" class="hover:text-white no-underline">Corporate Training</a></li>
               <li><a routerLink="/future-creators-tech-camp" class="hover:text-white no-underline">Kids Tech Camp</a></li>
               <li><a routerLink="/mentorship" class="hover:text-white no-underline">Mentorship</a></li>
+              <li><a routerLink="/products" class="hover:text-white no-underline">Products</a></li>
             </ul>
           </section>
 
