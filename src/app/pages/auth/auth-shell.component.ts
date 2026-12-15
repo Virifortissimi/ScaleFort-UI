@@ -28,7 +28,7 @@ import { RouterLink } from '@angular/router';
           <p class="as__panel-eyebrow">Scalefort affiliate programme</p>
           <h2 class="as__panel-title">Help someone start a tech career, and earn when they do.</h2>
           <ul class="as__list">
-            <li><strong>Share your link</strong><span>Refer learners to the Tech School with your own referral code.</span></li>
+            <li><strong>Earn NGN 30,000 per referral</strong><span>For every learner who enrols in the Tech School and pays using your referral code.</span></li>
             <li><strong>Track every referral</strong><span>See the learners who paid with your code, and what you have earned.</span></li>
             <li><strong>Get paid</strong><span>Request payouts of your earnings straight to your bank account.</span></li>
             <li><strong>Stay secure</strong><span>Email confirmation and optional two-step sign-in protect your account.</span></li>

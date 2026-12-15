@@ -111,7 +111,7 @@ export class AffiliatePolicyComponent {
   readonly isAuthenticated = this.auth.isAuthenticated;
 
   readonly stats = [
-    { label: 'Commission', value: 'NGN 10k', detail: 'Per enrolled referral', icon: '💰' },
+    { label: 'Commission', value: 'NGN 30k', detail: 'Per enrolled referral', icon: '💰' },
     { label: 'Tracking', value: '30 Days', detail: 'Persistent referral links', icon: '🔗' },
     { label: 'Payouts', value: 'Verified', detail: 'Secured after enrollment', icon: '✅' },
   ];
@@ -127,7 +127,7 @@ export class AffiliatePolicyComponent {
       id: 'commission',
       title: 'Commission & Earnings',
       content:
-        'Affiliates receive a flat commission of <strong>NGN 10,000</strong> for each referral who successfully enrolls and pays their course fees (full payment or consistent installments). Earnings are transparently tracked and accessible via your personal affiliate dashboard.',
+        'Affiliates receive a flat commission of <strong>NGN 30,000</strong> for each referral who successfully enrolls and pays their course fees (full payment or consistent installments). Earnings are transparently tracked and accessible via your personal affiliate dashboard.',
     },
     {
       id: 'tracking',
