@@ -4,11 +4,12 @@ import { RouterLink } from '@angular/router';
 import { EventsService } from '../../core/services/events.service';
 import { EventItem } from '../../shared/models/event.model';
 import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scroll.directive';
+import { LoaderComponent } from '../../shared/components/loader.component';
 
 @Component({
   selector: 'app-events',
   standalone: true,
-  imports: [DatePipe, RouterLink, AnimateOnScrollDirective],
+  imports: [DatePipe, RouterLink, AnimateOnScrollDirective, LoaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <!-- ═══════════ HERO ═══════════ -->
@@ -23,13 +24,6 @@ import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scr
           <p class="type-body-l text-text-muted max-w-2xl mx-auto leading-relaxed">
             Join our virtual sessions to explore programmes, ask questions, and meet the team behind ScaleFort.
           </p>
-          @if (!loading() && events().length === 0) {
-            <div class="mt-8 inline-flex max-w-2xl items-center justify-center rounded-card border border-amber-200 bg-amber-50 px-5 py-4 text-center shadow-sm">
-              <p class="text-sm font-medium text-amber-700">
-                Please note that there are no upcoming events at this time.
-              </p>
-            </div>
-          }
         </header>
       </div>
     </section>
@@ -38,22 +32,7 @@ import { AnimateOnScrollDirective } from '../../shared/directives/animate-on-scr
     <section class="section-compact bg-bg-white">
       <div class="container-base max-w-5xl">
         @if (loading()) {
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            @for (item of [1, 2]; track item) {
-              <article class="card-base animate-pulse" aria-hidden="true">
-                <div class="flex gap-4 mb-4">
-                  <div class="w-16 h-16 rounded-2xl bg-bg-subtle"></div>
-                  <div class="flex-1">
-                    <div class="h-3 w-24 rounded bg-bg-subtle mb-2"></div>
-                    <div class="h-5 w-4/5 rounded bg-bg-subtle mb-2"></div>
-                    <div class="h-3 w-20 rounded bg-bg-subtle"></div>
-                  </div>
-                </div>
-                <div class="h-4 w-full rounded bg-bg-subtle mb-2"></div>
-                <div class="h-4 w-3/5 rounded bg-bg-subtle"></div>
-              </article>
-            }
-          </div>
+          <app-loader label="Loading events" />
         } @else if (events().length > 0) {
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             @for (event of events(); track event.id; let i = $index) {
