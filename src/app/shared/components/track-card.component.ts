@@ -67,7 +67,7 @@ import {
     .tc__head:hover .tc__arrow { transform: translate(2px, -2px); }
     .tc__head:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: -4px; }
     .tc__head--amber { background: #fbbf24; color: #0a0a0a; }
-    .tc__head--green { background: var(--green-500); color: #0a0a0a; }
+    .tc__head--green { background: var(--green-500); color: #ffffff; }
     .tc__head--rose { background: #e11d48; color: #ffffff; }
     .tc__num { position: absolute; top: 1.3rem; left: 1.5rem; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
     .tc__arrow { position: absolute; top: 1.15rem; right: 1.3rem; font-size: 1.2rem; transition: transform 200ms ease; }

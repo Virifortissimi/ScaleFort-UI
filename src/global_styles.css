@@ -46,15 +46,15 @@
     --ink-placeholder: #adadad;
     --ink-disabled: #cacaca;
     --ink-inverse: #ffffff;
-    --ink-link: #0e8a3e;
+    --ink-link: #0a7a3f;
 
-    --green-50: #effdf5;
-    --green-100: #d6f8e6;
+    --green-50: #effaf3;
+    --green-100: #d3f0de;
     --green-300: #5ee49a;
-    --green-400: #2ed672;
-    --green-500: #16c65a;
-    --green-600: #0e8a3e;
-    --green-700: #0a6830;
+    --green-400: #12a150;
+    --green-500: #0a7a3f;
+    --green-600: #086332;
+    --green-700: #064f28;
     --green-900: #052a14;
 
     --amber-50: #fffbeb;
@@ -86,11 +86,11 @@
     --border-subtle: #e8e8e8;
     --border-default: #d2d2d2;
     --border-strong: #ababab;
-    --border-focus: #16c65a;
+    --border-focus: #0a7a3f;
     --border-amber: #fcd34d;
     --border-rose: #fda4af;
 
-    --color-success: #16c65a;
+    --color-success: #0a7a3f;
     --color-warning: #f59e0b;
     --color-error: #ef4444;
     --color-info: #3b82f6;
@@ -296,7 +296,7 @@
   }
 
   .btn-primary:hover {
-    background: var(--green-400);
+    background: var(--green-600);
     box-shadow: none;
     transform: translateY(-1px);
   }
@@ -361,7 +361,7 @@
     box-shadow: none;
   }
   .btn-school:hover {
-    background: var(--green-400);
+    background: var(--green-600);
     box-shadow: none;
   }
 
@@ -605,7 +605,7 @@
   .form-elevated :is(input:not([type='radio']):not([type='checkbox']), select, textarea):focus-visible {
     background: var(--surface-base);
     border-color: var(--green-500);
-    box-shadow: 0 0 0 3.5px rgba(22, 198, 90, 0.14);
+    box-shadow: 0 0 0 3.5px rgba(10, 122, 63, 0.14);
     outline: none;
   }
 
@@ -634,7 +634,7 @@
 
   .footer-newsletter-form input[type='email']:focus-visible {
     border-color: var(--green-500);
-    box-shadow: 0 0 0 4px rgba(22, 198, 90, 0.2);
+    box-shadow: 0 0 0 4px rgba(10, 122, 63, 0.2);
     outline: none;
   }
 

@@ -96,7 +96,7 @@ import { SeoService } from '../../core/services/seo.service';
     .bp-excerpt { margin: 1.1rem 0 0; font-size: 1.2rem; line-height: 1.55; color: var(--ink-secondary); }
     .bp-meta { display: flex; align-items: center; gap: 0.75rem; margin: 1.5rem 0 0; font-size: 0.88rem; line-height: 1.4; color: var(--ink-tertiary); }
     .bp-meta strong { color: var(--ink-primary); font-weight: 600; }
-    .bp-avatar { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--green-500); color: #0a0a0a; font-size: 0.75rem; font-weight: 800; }
+    .bp-avatar { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; background: var(--green-500); color: #ffffff; font-size: 0.75rem; font-weight: 800; }
 
     .bp-cover { position: relative; width: min(100vw - 3rem, 64rem); margin: 2.5rem 0 0 50%; transform: translateX(-50%); aspect-ratio: 16 / 8.5; overflow: hidden; border-radius: 1.5rem; background: var(--surface-subtle); }
     .bp-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

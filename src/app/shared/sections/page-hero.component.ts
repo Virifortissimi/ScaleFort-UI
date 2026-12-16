@@ -145,7 +145,7 @@ export interface PageHeroTile {
     a.ph__tile:hover { transform: translateY(-3px); }
     a.ph__tile:hover .ph__arrow { transform: translate(2px, -2px); }
     a.ph__tile:focus-visible { outline: 2px solid var(--green-500); outline-offset: 3px; }
-    .ph__tile--green { background: var(--green-500); color: #0a0a0a; }
+    .ph__tile--green { background: var(--green-500); color: #ffffff; }
     .ph__tile--amber { background: #fbbf24; color: #0a0a0a; }
     .ph__tile--rose { background: #e11d48; color: #ffffff; }
     .ph__tile--ink { background: var(--ink-primary); color: var(--surface-base); }

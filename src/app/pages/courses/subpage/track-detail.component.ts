@@ -225,7 +225,7 @@ import {
 
       .td-glance { padding: 1.75rem; border-radius: 1.5rem; }
       .td-glance--amber { background: #fbbf24; color: #0a0a0a; }
-      .td-glance--green { background: var(--green-500); color: #0a0a0a; }
+      .td-glance--green { background: var(--green-500); color: #ffffff; }
       .td-glance--rose { background: #e11d48; color: #ffffff; }
       .td-glance__label { margin: 0 0 1rem; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
       .td-glance dl { margin: 0; display: grid; }
@@ -249,7 +249,7 @@ import {
       }
       .td-learn li::before {
         content: '✓'; position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); display: grid; place-items: center;
-        width: 1.3rem; height: 1.3rem; border-radius: 999px; background: var(--green-500); color: #0a0a0a; font-size: 0.72rem; font-weight: 800;
+        width: 1.3rem; height: 1.3rem; border-radius: 999px; background: var(--green-500); color: #ffffff; font-size: 0.72rem; font-weight: 800;
       }
       .td-req { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
       .td-req li { padding-left: 1.1rem; position: relative; color: var(--ink-secondary); }
@@ -261,7 +261,7 @@ import {
       .td-road__seg span:last-child { margin-top: auto; font-size: 0.92rem; line-height: 1.5; opacity: 0.85; }
       .td-road__when { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
       .td-road__seg--amber { background: #fbbf24; color: #0a0a0a; }
-      .td-road__seg--green { background: var(--green-500); color: #0a0a0a; }
+      .td-road__seg--green { background: var(--green-500); color: #ffffff; }
       .td-road__seg--rose { background: #e11d48; color: #fff; }
       .td-road__seg--intern { background: var(--ink-primary); color: var(--surface-base); }
       .td-road__seg--hire { background: var(--surface-base); border: 1px solid var(--border-default); color: var(--ink-primary); }
@@ -270,7 +270,7 @@ import {
       .td-mods li { display: flex; flex-direction: column; gap: 1rem; padding: 1.4rem; border: 1px solid var(--border-subtle); border-radius: 1.25rem; background: var(--surface-base); }
       .td-mods__num { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 0.7rem; font-weight: 800; font-size: 0.9rem; }
       .td-mods__num--amber { background: #fbbf24; color: #0a0a0a; }
-      .td-mods__num--green { background: var(--green-500); color: #0a0a0a; }
+      .td-mods__num--green { background: var(--green-500); color: #ffffff; }
       .td-mods__num--rose { background: #e11d48; color: #fff; }
       .td-mods h3 { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--ink-primary); }
       .td-mods p { margin: 0.35rem 0 0; font-size: 0.92rem; line-height: 1.5; color: var(--ink-secondary); }

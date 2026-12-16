@@ -285,7 +285,7 @@ import { SITE_STATS } from '../../../shared/data/site-stats.data';
 
     .tile--school {
       background: var(--green-500);
-      color: #0a0a0a;
+      color: #ffffff;
     }
 
     .tile--build {
