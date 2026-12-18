@@ -350,7 +350,7 @@ interface CampDetail {
       left: 5%;
       width: 40vw;
       height: 40vw;
-      background: rgba(22, 198, 90, 0.08);
+      background: rgba(10, 122, 63, 0.08);
     }
 
     .blob-amber {
@@ -544,8 +544,8 @@ interface CampDetail {
       width: 3rem;
       height: 3rem;
       border-radius: 1rem;
-      background: rgba(22, 198, 90, 0.08);
-      border: 1px solid rgba(22, 198, 90, 0.15);
+      background: rgba(10, 122, 63, 0.08);
+      border: 1px solid rgba(10, 122, 63, 0.15);
       color: var(--green-600);
       display: flex;
       align-items: center;
@@ -689,7 +689,7 @@ interface CampDetail {
     .registration-ticket {
       padding: 2.2rem;
       background: rgba(239, 253, 245, 0.9);
-      border: 1px solid rgba(22, 198, 90, 0.16);
+      border: 1px solid rgba(10, 122, 63, 0.16);
       box-shadow: none;
     }
 
@@ -744,7 +744,7 @@ interface CampDetail {
 
     .ticket-divider {
       height: 1px;
-      background: rgba(22, 198, 90, 0.15);
+      background: rgba(10, 122, 63, 0.15);
       margin-block: 1.8rem;
     }
 
@@ -815,7 +815,7 @@ interface CampDetail {
 
     .form-input:focus-visible {
       border-color: var(--green-500);
-      box-shadow: 0 0 0 4px rgba(22, 198, 90, 0.14);
+      box-shadow: 0 0 0 4px rgba(10, 122, 63, 0.14);
       background: #ffffff;
       outline: none;
     }
@@ -1098,8 +1098,8 @@ interface CampDetail {
     }
 
     :host-context(.dark) .registration-ticket {
-      background: rgba(22, 198, 90, 0.06);
-      border-color: rgba(22, 198, 90, 0.25);
+      background: rgba(10, 122, 63, 0.06);
+      border-color: rgba(10, 122, 63, 0.25);
     }
 
     :host-context(.dark) .ticket-title {
@@ -1135,7 +1135,7 @@ interface CampDetail {
 
     :host-context(.dark) .form-input:focus-visible {
       border-color: var(--green-500);
-      box-shadow: 0 0 0 4px rgba(22, 198, 90, 0.2);
+      box-shadow: 0 0 0 4px rgba(10, 122, 63, 0.2);
     }
 
     :host-context(.dark) .ticket-footer-text {

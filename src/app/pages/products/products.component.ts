@@ -95,7 +95,7 @@ import { PRODUCTS, PRODUCT_AUDIENCES, ProductAudience } from '../../shared/data/
     .pr-same__tile:hover { transform: translateY(-3px); }
     .pr-same__tile:focus-visible { outline: 2px solid var(--green-500); outline-offset: 3px; }
     .pr-same__tile--ink { background: var(--ink-primary); color: var(--surface-base); }
-    .pr-same__tile--green { background: var(--green-500); color: #0a0a0a; }
+    .pr-same__tile--green { background: var(--green-500); color: #ffffff; }
     .pr-same__label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
     .pr-same__text { font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-size: 1.2rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; }
     .pr-same__arrow { position: absolute; top: 1.2rem; right: 1.3rem; font-size: 1.2rem; }

@@ -154,7 +154,7 @@ export class AboutComponent {
   ];
 
   readonly values: ReadonlyArray<{ title: string; body: string; colour: string }> = [
-    { title: 'Practitioner-led', body: 'Our trainers and mentors are working engineers, and our products are built by the same team that builds for clients.', colour: '#16c65a' },
+    { title: 'Practitioner-led', body: 'Our trainers and mentors are working engineers, and our products are built by the same team that builds for clients.', colour: '#0a7a3f' },
     { title: 'Built for African realities', body: 'Software that works on weak connections, bills in Naira and fits local rules, because that is where our users are.', colour: '#fbbf24' },
     { title: 'Outcomes over activity', body: 'We measure success by jobs landed, products shipped and skills gained, not hours spent.', colour: '#e11d48' },
     { title: 'Long-term partners', body: "From a learner's first class to their first job, and from a client's first release to years of support.", colour: '#0a0a0a' },

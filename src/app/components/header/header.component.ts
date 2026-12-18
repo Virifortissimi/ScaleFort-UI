@@ -101,7 +101,7 @@ interface ThemeOption {
     .nav-pop__item:hover .nav-pop__icon, .nav-pop__item.is-active .nav-pop__icon {
       background: var(--green-500);
       border-color: var(--green-500);
-      color: #0a0a0a;
+      color: #ffffff;
     }
     .nav-pop__label { display: block; font-size: 0.92rem; font-weight: 600; line-height: 1.3; }
     .nav-pop__ext { font-size: 0.75rem; color: var(--ink-tertiary); }
@@ -116,7 +116,7 @@ interface ThemeOption {
     }
     .nav-pop__feature:hover { transform: translateY(-2px); }
     .nav-pop__feature:focus-visible { outline: 2px solid var(--green-500); outline-offset: 2px; }
-    .nav-pop__feature--green { background: var(--green-500); color: #0a0a0a; }
+    .nav-pop__feature--green { background: var(--green-500); color: #ffffff; }
     .nav-pop__feature--ink { background: var(--ink-primary); color: var(--surface-base); }
     .nav-pop__feature--amber { background: var(--amber-400); color: #0a0a0a; }
     .nav-pop__eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.72; }

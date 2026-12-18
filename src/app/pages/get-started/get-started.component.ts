@@ -261,7 +261,7 @@ const PLAN_SUMMARIES: Record<PaymentPlan, PaymentPlanSummary> = {
       margin-bottom: 1.5rem; padding: 1rem 1.25rem; border-radius: 1rem;
       border: 1px solid var(--border-default); background: var(--surface-subtle); color: var(--ink-primary);
     }
-    .apply__banner--ok { border-color: var(--green-500); background: var(--green-50); color: #0a0a0a; }
+    .apply__banner--ok { border-color: var(--green-500); background: var(--green-50); color: #ffffff; }
 
     .apply__grid { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 2rem; align-items: start; }
     .apply__main { display: grid; gap: 1.25rem; }
@@ -310,12 +310,12 @@ const PLAN_SUMMARIES: Record<PaymentPlan, PaymentPlanSummary> = {
     .choice.is-selected { border-color: var(--ink-primary); background: var(--surface-subtle); }
     .choice.is-selected::after {
       content: '✓'; position: absolute; top: 0.85rem; right: 0.85rem; display: grid; place-items: center;
-      width: 1.4rem; height: 1.4rem; border-radius: 999px; background: var(--green-500); color: #0a0a0a;
+      width: 1.4rem; height: 1.4rem; border-radius: 999px; background: var(--green-500); color: #ffffff;
       font-size: 0.8rem; font-weight: 800;
     }
     .choice__swatch { width: 1.75rem; height: 0.4rem; border-radius: 999px; margin-bottom: 0.35rem; }
     .choice__swatch--dotnet { background: #f59e0b; }
-    .choice__swatch--frontend { background: #16c65a; }
+    .choice__swatch--frontend { background: #0a7a3f; }
     .choice__swatch--coding-with-ai { background: #f43f5e; }
     .choice__title { padding-right: 1.6rem; font-weight: 700; color: var(--ink-primary); line-height: 1.25; }
     .choice__price { font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; color: var(--ink-primary); }
